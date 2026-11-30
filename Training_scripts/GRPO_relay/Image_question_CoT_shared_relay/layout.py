@@ -6,8 +6,14 @@ import torch
 from utils import qwen_lm
 
 
-def relay_visible_prompt_positions(model, tokenizer, source_inputs: dict) -> torch.Tensor:
-    """Mark cached image and user-question positions visible to a step relay."""
+RELAY_VISIBLE_SCOPES = ("image_question", "image_only")
+
+
+def relay_visible_prompt_positions(model, tokenizer, source_inputs: dict,
+                                   scope: str = "image_question") -> torch.Tensor:
+    """Mark the prompt K/V positions that a temporary relay may read."""
+    if scope not in RELAY_VISIBLE_SCOPES:
+        raise ValueError(f"Unknown relay visible scope: {scope}")
     ids = source_inputs["input_ids"][0]
     types = source_inputs["mm_token_type_ids"][0]
     config = qwen_lm(model).config
@@ -32,12 +38,14 @@ def relay_visible_prompt_positions(model, tokenizer, source_inputs: dict) -> tor
         raise RuntimeError("User question span must follow <vision_end>")
 
     visible = types.eq(1)  # image placeholders, whose K/V contain merged visual features
-    visible[vision_end + 1:user_end + 1] = True  # question and user-turn terminator
+    if scope == "image_question":
+        visible[vision_end + 1:user_end + 1] = True  # question and user-turn terminator
     return visible
 
 
 def build_prefill(model, tokenizer, source_inputs: dict, global_features,
-                  relay_module, *, with_grad: bool):
+                  relay_module, *, with_grad: bool,
+                  relay_visible_scope: str = "image_question"):
     """Keep the native prompt and attach the shared relay bank for dynamic steps."""
     relays = (relay_module.prototypes if with_grad
               else relay_module.prototypes.detach())
@@ -51,7 +59,8 @@ def build_prefill(model, tokenizer, source_inputs: dict, global_features,
         "mm_encoder_outputs": {"image": global_features},
         "relay_embeddings": relays,
         "relay_visible_prompt_mask": relay_visible_prompt_positions(
-            model, tokenizer, source_inputs
+            model, tokenizer, source_inputs, relay_visible_scope
         ),
+        "relay_visible_scope": relay_visible_scope,
         "policy_kind": "image_question_cot_shared",
     }, None

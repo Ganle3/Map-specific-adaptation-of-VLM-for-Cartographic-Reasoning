@@ -2,11 +2,13 @@
 from __future__ import annotations
 
 import torch
+from types import SimpleNamespace
 from transformers.cache_utils import DynamicCache
 
 from Image_question_CoT_shared_relay.dynamic_decode import (
     _full_attention_mask, _step_attention_mask,
 )
+from Image_question_CoT_shared_relay.layout import relay_visible_prompt_positions
 
 
 def allowed(mask: torch.Tensor) -> torch.Tensor:
@@ -14,6 +16,33 @@ def allowed(mask: torch.Tensor) -> torch.Tensor:
 
 
 def main() -> None:
+    model = SimpleNamespace(config=SimpleNamespace(image_token_id=10,
+                                                    vision_end_token_id=13))
+    tokenizer = SimpleNamespace(encode=lambda text, add_special_tokens=False: [99])
+    prompt = {
+        "input_ids": torch.tensor([[12, 10, 10, 13, 20, 21, 99, 30]]),
+        "mm_token_type_ids": torch.tensor([[0, 1, 1, 0, 0, 0, 0, 0]]),
+    }
+    image_only = relay_visible_prompt_positions(model, tokenizer, prompt, "image_only")
+    image_question = relay_visible_prompt_positions(model, tokenizer, prompt)
+    assert image_only.tolist() == [False, True, True, False, False, False, False, False]
+    assert image_question.tolist() == [False, True, True, False, True, True, True, False]
+    image_only_prefix = image_only[:-1]
+    image_step = allowed(_step_attention_mask(
+        7, image_only_prefix, torch.float32, "cpu", num_relays=2,
+    ))
+    assert image_step[0].all()
+    assert image_step[1].tolist() == image_only_prefix.tolist() + [True] * 3
+    assert image_step[2].tolist() == image_step[1].tolist()
+    image_full = allowed(_full_attention_mask(
+        7, 2, image_only_prefix, torch.float32, "cpu", num_relays=2,
+    ))
+    assert image_full[7, :7].all()  # language state retains the whole prompt
+    assert image_full[8, :7].tolist() == image_only_prefix.tolist()
+    assert image_full[9, :7].tolist() == image_only_prefix.tolist()
+    assert image_full[11, :7].tolist() == image_only_prefix.tolist()
+    assert not image_full[11, 7:10].any()  # no prior x_t or relay K/V
+
     visible = torch.tensor([False, True, True, False, False])
     step = allowed(_step_attention_mask(5, visible, torch.float32, "cpu"))
     assert step.shape == (2, 7)

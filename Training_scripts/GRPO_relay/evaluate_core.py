@@ -29,6 +29,7 @@ from relay_module import RelayModule
 from only_visual_relay.layout import build_prefill as build_only_visual_prefill
 from Image_question_shared_relay.layout import build_prefill as build_shared_prefill
 from Image_question_CoT_shared_relay.layout import build_prefill as build_cot_prefill
+from Image_question_CoT_shared_relay.layout import RELAY_VISIBLE_SCOPES
 from Image_question_CoT_shared_relay.dynamic_decode import (
     RELAY_LAYER_MODES, generate_with_cot_relay,
 )
@@ -144,6 +145,8 @@ def main() -> None:
     parser.add_argument("--num-relay-tokens", type=int, default=2)
     parser.add_argument("--relay-layer-mode", choices=RELAY_LAYER_MODES,
                         default="continuous")
+    parser.add_argument("--relay-visible-scope", choices=RELAY_VISIBLE_SCOPES,
+                        default="image_question")
     parser.add_argument("--no-load-in-4bit", action="store_false", dest="load_in_4bit")
     parser.set_defaults(load_in_4bit=True)
     args = parser.parse_args()
@@ -214,6 +217,12 @@ def main() -> None:
                         f"Checkpoint relay layer mode {saved_mode!r} != "
                         f"requested {args.relay_layer_mode!r}"
                     )
+                saved_scope = state.get("relay_visible_scope", "image_question")
+                if args.policy_kind == "image_question_cot_shared" and saved_scope != args.relay_visible_scope:
+                    raise ValueError(
+                        f"Checkpoint relay visible scope {saved_scope!r} != "
+                        f"requested {args.relay_visible_scope!r}"
+                    )
                 if int(state.get("num_relay_tokens", -1)) != args.num_relay_tokens:
                     raise ValueError("Checkpoint relay parameter count differs from evaluator")
             elif step != 0:
@@ -249,9 +258,12 @@ def main() -> None:
                         "image_question_shared": build_shared_prefill,
                         "image_question_cot_shared": build_cot_prefill,
                     }[args.policy_kind]
+                    builder_kwargs = {"with_grad": False}
+                    if args.policy_kind == "image_question_cot_shared":
+                        builder_kwargs["relay_visible_scope"] = args.relay_visible_scope
                     augmented, attention = builder(
                         model, processor.tokenizer, source_inputs, global_features,
-                        policy, with_grad=False,
+                        policy, **builder_kwargs,
                     )
                     if args.policy_kind == "image_question_cot_shared":
                         augmented["relay_layer_mode"] = args.relay_layer_mode
@@ -287,6 +299,7 @@ def main() -> None:
                     "evaluation": evaluation, "generated_tokens": int(tokens.numel()),
                     "terminated": terminated, **builder,
                     "relay_layer_mode": args.relay_layer_mode,
+                    "relay_visible_scope": args.relay_visible_scope,
                     "inference_seconds": inference_seconds,
                 }
                 if attention is not None:

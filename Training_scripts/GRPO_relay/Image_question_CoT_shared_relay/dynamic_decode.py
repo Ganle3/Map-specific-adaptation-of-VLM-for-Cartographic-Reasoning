@@ -217,6 +217,7 @@ def generate_with_cot_relay(
         mm_token_type_ids: torch.Tensor, image_grid_thw: torch.Tensor,
         mm_encoder_outputs: dict, relay_embeddings: torch.Tensor,
         relay_visible_prompt_mask: torch.Tensor, policy_kind: str,
+        relay_visible_scope: str = "image_question",
         relay_layer_mode: str = "continuous",
         do_sample: bool = False, temperature: float = 1.0,
         top_p: float = 1.0, top_k: int = 0, num_beams: int = 1,
@@ -224,6 +225,8 @@ def generate_with_cot_relay(
         output_scores: bool = False, use_cache: bool = True):
     if policy_kind != "image_question_cot_shared":
         raise ValueError(f"Unexpected policy_kind={policy_kind!r}")
+    if relay_visible_scope not in ("image_question", "image_only"):
+        raise ValueError(f"Unexpected relay_visible_scope={relay_visible_scope!r}")
     if (input_ids.shape[0] != 1 or num_beams != 1
             or relay_embeddings.ndim != 2 or relay_embeddings.shape[0] < 1):
         raise ValueError("Dynamic relay generation requires batch=1, beams=1, relays [R,H]")
