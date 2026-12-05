@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 import torch
+import torch.distributed as dist
 from PIL import Image
 
 THIS_DIR = Path(__file__).resolve().parent
@@ -29,6 +30,7 @@ from utils import (build_adapter_only_prefill, clipped_language_grpo_loss,
                    generate_from_relays, group_advantages,
                    off_policy_sequence_keep)
 from relay_module import RelayModule
+from distributed_utils import gather_objects, initialize, sum_gradients, sum_int
 from only_visual_relay.layout import build_prefill as build_only_visual_prefill
 from Image_question_shared_relay.layout import build_prefill as build_shared_prefill
 from Image_question_CoT_shared_relay.layout import build_prefill as build_cot_prefill
@@ -115,7 +117,8 @@ def _eos_ids(tokenizer) -> set[int]:
 def generate_rollout(model, processor, policy, item, source_inputs, global_features,
                      max_new_tokens: int, rollout_id: int, policy_kind: str,
                      relay_layer_mode: str = "continuous",
-                     relay_visible_scope: str = "image_question") -> dict:
+                     relay_visible_scope: str = "image_question",
+                     correctness_reward_mode: str = "binary") -> dict:
     """Sample language tokens; no gradient is retained during generation."""
     augmented, attention = _build_scheme_prefill(
         model, processor.tokenizer, source_inputs, global_features, policy,
@@ -149,7 +152,9 @@ def generate_rollout(model, processor, policy, item, source_inputs, global_featu
     completion_mask = torch.ones(completion.numel(), dtype=torch.float32) if terminated else torch.zeros(
         completion.numel(), dtype=torch.float32
     )
-    evaluation = evaluate_answer(response, item)
+    evaluation = evaluate_answer(
+        response, item, correctness_reward_mode=correctness_reward_mode
+    )
     result = {
         "rollout_id": rollout_id,
         "completion_ids": completion.cpu(),
@@ -182,6 +187,13 @@ def main() -> None:
                                  "image_question_cot_shared"),
                         required=True)
     parser.add_argument("--dataset", type=Path, required=True)
+    parser.add_argument(
+        "--correctness-reward-mode",
+        choices=("binary", "continuous"),
+        default="binary",
+        help=("binary preserves strict exact-match ablations; continuous uses "
+              "answer-type-specific partial correctness for MAPWise."),
+    )
     parser.add_argument("--mapverse-root", type=Path, required=True)
     parser.add_argument("--mapwise-root", type=Path, required=True)
     parser.add_argument("--adapter", type=Path, required=True)
@@ -253,8 +265,11 @@ def main() -> None:
     parser.add_argument("--no-load-in-4bit", action="store_false", dest="load_in_4bit")
     parser.set_defaults(load_in_4bit=True)
     args = parser.parse_args()
+    rank, world_size = initialize()
     if args.group_size < 2 or args.questions_per_update < 1 or args.epochs < 1:
         parser.error("group-size must be >=2; questions-per-update and epochs must be positive")
+    if args.questions_per_update < world_size or args.questions_per_update % world_size:
+        parser.error("questions-per-update must be divisible by WORLD_SIZE")
     if args.max_steps is not None and args.max_steps < 1:
         parser.error("max-steps must be positive")
     if args.num_policy_updates < 1:
@@ -263,6 +278,8 @@ def main() -> None:
         parser.error("save-steps must be positive")
     if args.eval_every_epochs < 0:
         parser.error("eval-every-epochs must be non-negative")
+    if world_size > 1 and args.eval_every_epochs:
+        parser.error("Distributed jobs use the separate sharded evaluator; set eval-every-epochs=0")
     if args.off_policy_mask_threshold is not None and args.off_policy_mask_threshold <= 0:
         parser.error("off-policy-mask-threshold must be positive")
     if args.learning_rate <= 0 or args.adapter_learning_rate <= 0:
@@ -436,6 +453,8 @@ def main() -> None:
     resume_state = None
     if args.resume_from_checkpoint is not None:
         resume_state = torch.load(args.resume_from_checkpoint, map_location="cpu")
+        if world_size > 1 and resume_state.get("distributed_world_size") != world_size:
+            raise RuntimeError("Resume checkpoint WORLD_SIZE differs from this torchrun job")
         checkpoint_adapter_train_scope = resume_state.get("adapter_train_scope")
         if checkpoint_adapter_train_scope is None and resume_state.get("train_adapter"):
             # Legacy joint-training checkpoints predate adapter_train_scope.
@@ -468,6 +487,7 @@ def main() -> None:
             "lr_scheduler_type": args.lr_scheduler_type,
             "decay_start_step": args.decay_start_step,
             "num_policy_updates": args.num_policy_updates,
+            "correctness_reward_mode": args.correctness_reward_mode,
         }
         mismatches = {
             key: {"checkpoint": resume_state.get(key), "requested": value}
@@ -475,6 +495,7 @@ def main() -> None:
             if (checkpoint_adapter_train_scope if key == "adapter_train_scope"
                 else resume_state.get(key, "continuous") if key == "relay_layer_mode"
                 else resume_state.get(key, "image_question") if key == "relay_visible_scope"
+                else resume_state.get(key, "binary") if key == "correctness_reward_mode"
                 else resume_state.get(key)) != value
         }
         float_metadata = {
@@ -547,15 +568,20 @@ def main() -> None:
             None if policy is None else
             resume_state.get("initial_prototypes", policy.prototypes.detach().cpu()).to(device)
         )
-        print(
+        if rank == 0:
+            print(
             f"[RESUME] checkpoint={args.resume_from_checkpoint} "
             f"step={resume_step} epoch={int(resume_state.get('epoch', 0))} "
             f"scheduler_last_epoch={scheduler.last_epoch}",
             flush=True,
-        )
+            )
 
     all_records = load_mapverse_questions(
-        args.dataset, args.mapverse_root, mapwise_root=args.mapwise_root, limit=args.end_index
+        args.dataset,
+        args.mapverse_root,
+        mapwise_root=args.mapwise_root,
+        limit=args.end_index,
+        apply_mapwise_training_filter=True,
     )
     records = list(enumerate(all_records[args.start_index - 1:args.end_index], start=args.start_index))
     if not records:
@@ -564,6 +590,8 @@ def main() -> None:
     def greedy_evaluate_selected(epoch_number: int, optimizer_step: int) -> dict:
         """Evaluate the live policy and live adapter without sampling."""
         rewards_by_index = {}
+        correctness_by_index = {}
+        strict_by_index = {}
         truncated = 0
         for dataset_index, item in records:
             with Image.open(item.image_path) as image_file:
@@ -588,14 +616,20 @@ def main() -> None:
             response = processor.tokenizer.decode(completion, skip_special_tokens=True)
             eos_ids = _eos_ids(processor.tokenizer)
             terminated = bool(completion.numel() and int(completion[-1]) in eos_ids)
-            evaluation = evaluate_answer(response, item)
+            evaluation = evaluate_answer(
+                response, item,
+                correctness_reward_mode=args.correctness_reward_mode,
+            )
             reward = float(evaluation["reward"])
             rewards_by_index[dataset_index] = reward
+            correctness_by_index[dataset_index] = float(evaluation["correctness_reward"])
+            strict_by_index[dataset_index] = int(evaluation["strict_exact_match"])
             truncated += int(not terminated)
             print(
                 f"[EVAL epoch={epoch_number:03d} step={optimizer_step:05d}] "
                 f"dataset_index={dataset_index} qa_id={item.sample_id} "
-                f"reward={reward:.1f} terminated={terminated}",
+                f"reward={reward:.4f} correctness={correctness_by_index[dataset_index]:.4f} "
+                f"strict_exact={strict_by_index[dataset_index]} terminated={terminated}",
                 flush=True,
             )
             del source_inputs, global_features, augmented, generated, completion
@@ -603,8 +637,13 @@ def main() -> None:
                 torch.cuda.empty_cache()
         metrics = {
             "eval/epoch": epoch_number,
-            "eval/greedy_accuracy": sum(rewards_by_index.values()) / len(rewards_by_index),
-            "eval/greedy_correct": sum(rewards_by_index.values()),
+            "eval/greedy_accuracy": sum(strict_by_index.values()) / len(strict_by_index),
+            "eval/greedy_strict_exact_accuracy": sum(strict_by_index.values()) / len(strict_by_index),
+            "eval/greedy_correct": sum(strict_by_index.values()),
+            "eval/greedy_mean_correctness_reward": (
+                sum(correctness_by_index.values()) / len(correctness_by_index)
+            ),
+            "eval/greedy_mean_total_reward": sum(rewards_by_index.values()) / len(rewards_by_index),
             "eval/greedy_truncated": truncated,
         }
         metrics.update({f"eval/greedy_reward_{index}": reward
@@ -613,13 +652,23 @@ def main() -> None:
         return metrics
 
     wandb_run = None
-    if args.wandb_project and args.wandb_mode != "disabled":
+    if rank == 0 and args.wandb_project and args.wandb_mode != "disabled":
         import wandb
         config = {key: str(value) if isinstance(value, Path) else value for key, value in vars(args).items()}
         wandb_run = wandb.init(project=args.wandb_project, name=args.wandb_run_name,
                                mode=args.wandb_mode, config=config)
     next_data_cursor = None
     def save_checkpoint(path: Path, *, step: int, epoch: int) -> None:
+        local_rng = {
+            "python_rng_state": random.getstate(),
+            "torch_rng_state": torch.get_rng_state(),
+            "cuda_rng_state_all": (torch.cuda.get_rng_state_all()
+                                   if torch.cuda.is_available() else None),
+        }
+        distributed_rng_states = gather_objects(local_rng, world_size)
+        if rank != 0:
+            dist.barrier()
+            return
         # Save exactly the optimized policy state.  Lightweight policies store
         # only prototypes; the full Transformer block stores MHA, norms and FFN.
         policy_state = ({} if policy is None else {
@@ -641,6 +690,8 @@ def main() -> None:
             "torch_rng_state": torch.get_rng_state(),
             "cuda_rng_state_all": (torch.cuda.get_rng_state_all()
                                    if torch.cuda.is_available() else None),
+            "distributed_rng_states": distributed_rng_states,
+            "distributed_world_size": world_size,
             "initial_prototypes": (None if initial_prototypes is None else
                                    initial_prototypes.detach().cpu()),
             "placement": args.placement, "policy_kind": args.policy_kind,
@@ -668,6 +719,7 @@ def main() -> None:
                                           else None),
             "num_policy_updates": args.num_policy_updates,
             "off_policy_mask_threshold": args.off_policy_mask_threshold,
+            "correctness_reward_mode": args.correctness_reward_mode,
         }
         # Write the small native state atomically so a transient filesystem
         # failure cannot replace a valid checkpoint with a partial .pt file.
@@ -676,25 +728,29 @@ def main() -> None:
             temporary.unlink()
         torch.save(payload, temporary)
         temporary.replace(path)
+        if world_size > 1:
+            dist.barrier()
 
     if resume_state is None:
-        trace_path = args.output_dir / "rollouts.jsonl"
+        trace_path = args.output_dir / ("rollouts.jsonl" if world_size == 1
+                                       else f"rollouts.rank{rank}.jsonl")
         step = 0
         epoch = 0
         generation_batch = 0
         save_checkpoint(args.output_dir / "checkpoint-0.pt", step=0, epoch=0)
         # Make rollout sampling independent of how many random values a policy
         # architecture consumed during its own parameter initialization.
-        torch.manual_seed(args.seed)
-        random.seed(args.seed)
+        torch.manual_seed(args.seed + rank * 1_000_003)
+        random.seed(args.seed + rank * 1_000_003)
         if torch.cuda.is_available():
-            torch.cuda.manual_seed_all(args.seed)
+            torch.cuda.manual_seed_all(args.seed + rank * 1_000_003)
         resume_first_start = None
     else:
         step = int(resume_state["step"])
         epoch = int(resume_state.get("epoch", 0))
         generation_batch = int(resume_state.get("generation_batch", 0))
-        original_trace = args.output_dir / "rollouts.jsonl"
+        original_trace = args.output_dir / ("rollouts.jsonl" if world_size == 1
+                                           else f"rollouts.rank{rank}.jsonl")
         original_trace_rows = []
         if original_trace.is_file():
             for line_number, line in enumerate(
@@ -731,11 +787,12 @@ def main() -> None:
                 raise RuntimeError(f"Invalid saved next_data_cursor: {saved_cursor}")
             epoch = next_epoch - 1
             resume_first_start = candidate_start
-            print(
+            if rank == 0:
+                print(
                 f"[RESUME] restored saved data cursor: epoch={next_epoch} "
                 f"batch_start={candidate_start} generation_batch={generation_batch + 1}",
                 flush=True,
-            )
+                )
         else:
             next_rows = [
                 row for row in original_trace_rows
@@ -762,18 +819,25 @@ def main() -> None:
                             flush=True,
                         )
                         break
-        trace_path = args.output_dir / f"rollouts.resume-from-{step}.jsonl"
+        trace_path = args.output_dir / (f"rollouts.resume-from-{step}.jsonl"
+                                       if world_size == 1 else
+                                       f"rollouts.rank{rank}.resume-from-{step}.jsonl")
         if resume_state.get("python_rng_state") is not None:
-            random.setstate(resume_state["python_rng_state"])
-            torch.set_rng_state(resume_state["torch_rng_state"])
-            if torch.cuda.is_available() and resume_state.get("cuda_rng_state_all") is not None:
-                torch.cuda.set_rng_state_all(resume_state["cuda_rng_state_all"])
-            print("[RESUME] restored serialized Python/Torch RNG states", flush=True)
+            per_rank_states = resume_state.get("distributed_rng_states")
+            if world_size > 1 and (per_rank_states is None or len(per_rank_states) != world_size):
+                raise RuntimeError("Distributed resume requires matching per-rank RNG states")
+            saved_rng = per_rank_states[rank] if per_rank_states is not None else resume_state
+            random.setstate(saved_rng["python_rng_state"])
+            torch.set_rng_state(saved_rng["torch_rng_state"])
+            if torch.cuda.is_available() and saved_rng.get("cuda_rng_state_all") is not None:
+                torch.cuda.set_rng_state_all(saved_rng["cuda_rng_state_all"])
+            if rank == 0:
+                print("[RESUME] restored serialized Python/Torch RNG states", flush=True)
         else:
             # Legacy checkpoints cannot reproduce the exact next stochastic
             # rollout because they did not save RNG/cursor state. Avoid replaying
             # the initial stream and continue deterministically from a new seed.
-            resume_seed = args.seed + step
+            resume_seed = args.seed + step + rank * 1_000_003
             random.seed(resume_seed)
             torch.manual_seed(resume_seed)
             if torch.cuda.is_available():
@@ -800,11 +864,12 @@ def main() -> None:
                     else {"epoch": epoch + 1, "batch_start": 0}
                 )
                 question_batch = epoch_records[start:start + args.questions_per_update]
+                local_question_batch = question_batch[rank::world_size]
                 prepared_groups = []
                 generation_batch += 1
                 if torch.cuda.is_available():
                     torch.cuda.reset_peak_memory_stats()
-                for dataset_index, item in question_batch:
+                for dataset_index, item in local_question_batch:
                     with Image.open(item.image_path) as image_file:
                         image = _resize_to_pixel_cap(image_file.convert("RGB"), args.max_pixels)
                     source_inputs = _content_inputs(
@@ -816,6 +881,7 @@ def main() -> None:
                         args.max_new_tokens, rollout_id, args.policy_kind,
                         args.relay_layer_mode,
                         args.relay_visible_scope,
+                        args.correctness_reward_mode,
                     ) for rollout_id in range(args.group_size)]
                     rewards = [row["reward"] for row in group]
                     advantages = group_advantages(rewards, device).detach().cpu()
@@ -836,8 +902,23 @@ def main() -> None:
                         "generation_batch": generation_batch, "optimizer_step_before_update": step,
                         "dataset_index": dataset_index, "qa_id": item.sample_id,
                         "rewards": rewards, "advantages": advantages.tolist(),
-                        "correct_count": int(sum(rewards)),
-                        "incorrect_count": len(rewards) - int(sum(rewards)),
+                        "mean_correctness_reward": sum(
+                            row["evaluation"]["correctness_reward"] for row in group
+                        ) / len(group),
+                        "strict_exact_count": sum(
+                            row["evaluation"]["strict_exact_match"] for row in group
+                        ),
+                        "strict_incorrect_count": len(group) - sum(
+                            row["evaluation"]["strict_exact_match"] for row in group
+                        ),
+                        # Backward-compatible names now explicitly mean strict
+                        # exact counts, never sums of continuous rewards.
+                        "correct_count": sum(
+                            row["evaluation"]["strict_exact_match"] for row in group
+                        ),
+                        "incorrect_count": len(group) - sum(
+                            row["evaluation"]["strict_exact_match"] for row in group
+                        ),
                         "signal_group": len(set(rewards)) > 1,
                         "truncated_count": sum(row["truncated"] for row in group),
                     }
@@ -857,8 +938,22 @@ def main() -> None:
                     if torch.cuda.is_available():
                         torch.cuda.empty_cache()
 
-                total_trajectories = sum(len(group) for *_, group, _ in prepared_groups)
-                rows = [row for *_, group, _ in prepared_groups for row in group]
+                # Every worker owns a disjoint subset of questions.  Each
+                # question's GRPO advantage still uses only its own rollouts.
+                total_trajectories = len(question_batch) * args.group_size
+                local_rows = [row for *_, group, _ in prepared_groups for row in group]
+                # Gather only scalar diagnostics; the token tensors remain on
+                # their owning worker for recomputation and backpropagation.
+                rows = [row for shard in gather_objects([
+                    {key: value for key, value in row.items()
+                     if key in ("reward", "evaluation", "truncated",
+                                "prototype_attention_entropy", "prototype_attention_max")}
+                    for row in local_rows
+                ], world_size) for row in shard]
+                signal_questions = sum(gather_objects(sum(
+                    len(set(row["reward"] for row in group)) > 1
+                    for *_, group, _ in prepared_groups
+                ), world_size))
                 rewards = [row["reward"] for row in rows]
                 for policy_update in range(1, args.num_policy_updates + 1):
                     if args.max_steps is not None and step >= args.max_steps:
@@ -942,7 +1037,8 @@ def main() -> None:
                         del source_inputs, global_features, question_tokens
                         if torch.cuda.is_available():
                             torch.cuda.empty_cache()
-                    if active == 0:
+                    global_active = sum_int(active, device, world_size)
+                    if global_active == 0:
                         payload = {
                             "generation_batch": generation_batch,
                             "optimizer_step_unchanged": step,
@@ -958,6 +1054,7 @@ def main() -> None:
                         # A second off-policy pass over the same empty signal
                         # cannot create a gradient; generate a fresh batch.
                         break
+                    sum_gradients(optimized, world_size)
                     def named_gradient_stats(named_parameters) -> dict:
                         gradients = [(name, parameter.grad.float())
                                      for name, parameter in named_parameters
@@ -1116,24 +1213,54 @@ def main() -> None:
                         "relay_lr": lr_used,
                         "adapter_lr": adapter_lr_used,
                     }
-                    print(
+                    if rank == 0:
+                        print(
                         f"[GRADIENT {generation_batch:05d}.{policy_update}] "
                         f"{json.dumps(gradient_payload, ensure_ascii=False)}",
                         flush=True,
-                    )
+                        )
                     optimizer.step()
                     scheduler.step()
                     step += 1
+                    diagnostic_shards = gather_objects({
+                        "losses": losses,
+                        "ratio_drifts": ratio_drifts,
+                        "sequence_kls": sequence_kls,
+                        "zero_advantage": zero_advantage,
+                        "truncated_without_eos": truncated_without_eos,
+                        "masked_off_policy": masked_off_policy,
+                    }, world_size)
+                    losses = [value for shard in diagnostic_shards for value in shard["losses"]]
+                    ratio_drifts = [value for shard in diagnostic_shards
+                                    for value in shard["ratio_drifts"]]
+                    sequence_kls = [value for shard in diagnostic_shards
+                                    for value in shard["sequence_kls"]]
+                    zero_advantage = sum(shard["zero_advantage"] for shard in diagnostic_shards)
+                    truncated_without_eos = sum(
+                        shard["truncated_without_eos"] for shard in diagnostic_shards
+                    )
+                    masked_off_policy = sum(
+                        shard["masked_off_policy"] for shard in diagnostic_shards
+                    )
                     update_norm = (0.0 if policy is None else
                                    float((policy.prototypes.detach() - before).norm()))
                     metrics = {
                         "train/language_grpo_loss": sum(losses) / len(losses) if losses else 0.0,
                         "train/reward_mean": sum(rewards) / len(rewards),
-                        "train/rollouts_correct": sum(rewards),
-                        "train/rollouts_incorrect": len(rewards) - sum(rewards),
-                        "train/signal_question_fraction": sum(len(set(row["reward"] for row in group)) > 1
-                                                               for *_, group, _ in prepared_groups) / len(prepared_groups),
-                        "train/active_trajectories": active,
+                        "train/correctness_reward_mean": sum(
+                            row["evaluation"]["correctness_reward"] for row in rows
+                        ) / len(rows),
+                        "train/strict_exact_match_accuracy": sum(
+                            row["evaluation"]["strict_exact_match"] for row in rows
+                        ) / len(rows),
+                        "train/rollouts_correct": sum(
+                            row["evaluation"]["strict_exact_match"] for row in rows
+                        ),
+                        "train/rollouts_incorrect": len(rows) - sum(
+                            row["evaluation"]["strict_exact_match"] for row in rows
+                        ),
+                        "train/signal_question_fraction": signal_questions / len(question_batch),
+                        "train/active_trajectories": global_active,
                         "train/zero_advantage_terminated": zero_advantage,
                         "train/truncated_without_eos": truncated_without_eos,
                         "train/off_policy_masked_trajectories": masked_off_policy,
@@ -1207,9 +1334,10 @@ def main() -> None:
                             "system/gpu_peak_memory_reserved_gib":
                                 torch.cuda.max_memory_reserved() / (1024 ** 3),
                         })
-                    print(json.dumps({"step": step, "epoch": epoch, "placement": args.placement,
+                    if rank == 0:
+                        print(json.dumps({"step": step, "epoch": epoch, "placement": args.placement,
                                       "policy_kind": args.policy_kind,
-                                      "dataset_indices": [entry[0] for entry in prepared_groups],
+                                      "dataset_indices": [entry[0] for entry in question_batch],
                                       **metrics}), flush=True)
                     if wandb_run:
                         wandb_run.log(metrics, step=step)
@@ -1221,15 +1349,20 @@ def main() -> None:
                 save_checkpoint(args.output_dir / f"relay_epoch_{epoch:03d}.pt",
                                 step=step, epoch=epoch)
             if args.eval_every_epochs and epoch % args.eval_every_epochs == 0:
-                eval_metrics = greedy_evaluate_selected(epoch, step)
-                if wandb_run:
-                    wandb_run.log(eval_metrics, step=step)
+                if rank == 0:
+                    eval_metrics = greedy_evaluate_selected(epoch, step)
+                    if wandb_run:
+                        wandb_run.log(eval_metrics, step=step)
+                if world_size > 1:
+                    dist.barrier()
     final_checkpoint = args.output_dir / f"checkpoint-{step}.pt"
-    if not final_checkpoint.exists():
+    if world_size > 1 or not final_checkpoint.exists():
         save_checkpoint(final_checkpoint, step=step, epoch=epoch)
     save_checkpoint(args.output_dir / "relay_final.pt", step=step, epoch=epoch)
     if wandb_run:
         wandb_run.finish()
+    if world_size > 1:
+        dist.destroy_process_group()
 
 
 if __name__ == "__main__":

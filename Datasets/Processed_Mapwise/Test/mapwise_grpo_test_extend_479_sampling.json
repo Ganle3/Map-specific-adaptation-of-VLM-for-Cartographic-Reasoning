@@ -1,0 +1,168 @@
+{
+  "purpose": "Extend the held-out 400-row MAPWise test set with answer types omitted from the base set.",
+  "base": "mapwise_grpo_test_400.json",
+  "source": "../statistic_with_annotations/with_annotations_merged.json",
+  "base_count": 400,
+  "addon_count": 79,
+  "extended_count": 479,
+  "selection_method": [
+    "Detect ground_truth_type values present in the source but absent from the base test set (List only).",
+    "Restrict candidates to the same 45 held-out map_family values as the base test set to prevent train/test map leakage.",
+    "Keep every eligible candidate, preserving the source proportions across country, template, and map family.",
+    "Treat raw template_no=43 as the Rank subset of List questions.",
+    "Append selected rows in source order; preserve the original 400 rows and their order."
+  ],
+  "missing_answer_types_added": [
+    "List"
+  ],
+  "rank_definition": "raw template_no == 43",
+  "rank_addon_count": 16,
+  "selected_source_indices_zero_based": [
+    2,
+    6,
+    41,
+    81,
+    113,
+    140,
+    179,
+    198,
+    199,
+    241,
+    245,
+    248,
+    337,
+    432,
+    434,
+    481,
+    498,
+    503,
+    572,
+    730,
+    731,
+    733,
+    771,
+    772,
+    773,
+    777,
+    830,
+    835,
+    836,
+    1018,
+    1022,
+    1028,
+    1070,
+    1074,
+    1172,
+    1177,
+    1182,
+    1205,
+    1206,
+    1208,
+    1220,
+    1226,
+    1231,
+    1232,
+    1238,
+    1244,
+    1246,
+    1248,
+    1407,
+    1585,
+    1587,
+    1731,
+    1823,
+    1829,
+    1887,
+    1984,
+    2018,
+    2084,
+    2085,
+    2094,
+    2097,
+    2190,
+    2191,
+    2195,
+    2229,
+    2328,
+    2453,
+    2457,
+    2531,
+    2538,
+    2691,
+    2696,
+    2742,
+    2748,
+    2835,
+    2836,
+    2854,
+    2892,
+    2893
+  ],
+  "base_distributions": {
+    "ground_truth_type": {
+      "Binary": 219,
+      "Count": 25,
+      "Range": 69,
+      "Single": 87
+    },
+    "country": {
+      "china": 134,
+      "india": 133,
+      "usa": 133
+    },
+    "ability_level": {
+      "L0": 100,
+      "L1": 100,
+      "L2": 100,
+      "L3": 100
+    }
+  },
+  "addon_distributions": {
+    "ground_truth_type": {
+      "List": 79
+    },
+    "country": {
+      "china": 29,
+      "india": 27,
+      "usa": 23
+    },
+    "template_no": {
+      "11": 19,
+      "15": 15,
+      "26": 8,
+      "27": 10,
+      "28": 6,
+      "40": 5,
+      "43": 16
+    },
+    "ability_level": {
+      "L2": 74,
+      "L3": 5
+    }
+  },
+  "extended_distributions": {
+    "ground_truth_type": {
+      "Binary": 219,
+      "Count": 25,
+      "List": 79,
+      "Range": 69,
+      "Single": 87
+    },
+    "country": {
+      "china": 163,
+      "india": 160,
+      "usa": 156
+    },
+    "ability_level": {
+      "L0": 100,
+      "L1": 100,
+      "L2": 174,
+      "L3": 105
+    }
+  },
+  "unique_test_map_families": 45,
+  "source_sha256": "7e5cde7c41980f9dca34fa9ff2380a5832aa37ae621c2041edad12ead4ece9f4",
+  "base_sha256": "acc0ed8cac50f2328a49f4696300fa2f673087e12cd8a44238f8209d24348827",
+  "addon_sha256": "9f7596deea07104c108bbd2496798b3afc8b9f04ccda5aa264f637bd9614f662",
+  "extended_sha256": "ed1adfdc949a78c9f4e48bd5654ca153b40e3e4b593c0d37764eee21a72ad13f"
+}

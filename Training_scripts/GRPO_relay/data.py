@@ -5,6 +5,7 @@ import json
 import re
 import sys
 import unicodedata
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -12,10 +13,15 @@ from pathlib import Path
 _ADAPTER_CONTROL_ROOT = Path(__file__).resolve().parents[1] / "GRPO_adapter_control"
 if str(_ADAPTER_CONTROL_ROOT) not in sys.path:
     sys.path.insert(0, str(_ADAPTER_CONTROL_ROOT))
-
-# This is the exact dataset-aware scorer used by the matched adapter control,
-# whose trainer enters through Debug_GRPO/grpo_joint_debug.py.
 from unified_evaluation_exact import evaluate_sample as evaluate_unified_sample
+
+_REWARD_ROOT = Path(__file__).resolve().parents[1] / "reward_functions"
+if str(_REWARD_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REWARD_ROOT))
+from answer_type_rewards import (  # noqa: E402
+    score_training_record,
+    validate_mapwise_training_record,
+)
 
 
 def build_cartographic_prompt(question: str) -> str:
@@ -45,8 +51,15 @@ class MapQuestion:
     metadata: dict
 
 
-def load_mapverse_questions(json_path: Path, image_root: Path, *, mapwise_root: Path | None = None,
-                            limit: int | None = None, recoverable_only: bool = False) -> list[MapQuestion]:
+def load_mapverse_questions(
+    json_path: Path,
+    image_root: Path,
+    *,
+    mapwise_root: Path | None = None,
+    limit: int | None = None,
+    recoverable_only: bool = False,
+    apply_mapwise_training_filter: bool = False,
+) -> list[MapQuestion]:
     """Load MapVerse-only or unified MapVerse/MapWise JSON records.
 
     ``image_root`` is the MapVerse image directory. For a unified JSON,
@@ -56,7 +69,26 @@ def load_mapverse_questions(json_path: Path, image_root: Path, *, mapwise_root: 
     if not isinstance(rows, list):
         raise ValueError("Expected a JSON list of MapVerse records.")
     records = []
-    for row in rows:
+    skipped = Counter()
+    for source_position, source_row in enumerate(rows):
+        row = dict(source_row)
+        # Native processed MAPWise files use ground_truth/map_no rather than
+        # the unified correct_answer/image_name schema. Normalize only the
+        # loader-facing keys and preserve all original metadata.
+        if "ground_truth" in row and "map_no" in row and "country" in row:
+            row.setdefault("dataset", "mapwise")
+            row.setdefault("correct_answer", row["ground_truth"])
+            row.setdefault("answer_type", row.get("ground_truth_type", ""))
+            row.setdefault("image_name", f'{row["country"]}/{row["map_no"]}')
+            row.setdefault(
+                "qa_id",
+                f'mapwise_{row["country"]}_{row["map_no"]}_{row.get("source_index", source_position)}',
+            )
+        if apply_mapwise_training_filter and str(row.get("dataset", "")).casefold() == "mapwise":
+            reason = validate_mapwise_training_record(row)
+            if reason is not None:
+                skipped[reason] += 1
+                continue
         if recoverable_only and str(row.get("diagnostic_class", "")) != "mixed":
             continue
         for key in ("image_name", "question", "correct_answer"):
@@ -81,6 +113,12 @@ def load_mapverse_questions(json_path: Path, image_root: Path, *, mapwise_root: 
             break
     if not records:
         raise ValueError("No usable questions after dataset filtering.")
+    if skipped:
+        print(
+            "[MAPWISE TRAINING FILTER] "
+            + json.dumps({"skipped": sum(skipped.values()), "by_reason": dict(skipped)}, sort_keys=True),
+            flush=True,
+        )
     return records
 
 
@@ -126,8 +164,13 @@ def extract_final_answer(text: str) -> str:
     return matches[-1].strip() if matches else ""
 
 
-def evaluate_answer(response: str, item: MapQuestion) -> dict:
-    """Use the established dataset-specific exact evaluator for RL reward.
+def evaluate_answer(
+    response: str,
+    item: MapQuestion,
+    *,
+    correctness_reward_mode: str | None = None,
+) -> dict:
+    """Compute a training reward while preserving the historical binary mode.
 
     MapWise Range answers require numeric endpoint comparison (for example
     ``14-15.9%`` equals ``14.0%-15.9%``), which a string-only reward cannot
@@ -147,23 +190,66 @@ def evaluate_answer(response: str, item: MapQuestion) -> dict:
         "template_no": item.metadata.get("template_no", -1),
         "legend_style": item.metadata.get("legend_style", ""),
         "c_or_d": item.metadata.get("c_or_d", ""),
+        "reward_answer_type_override": item.metadata.get("reward_answer_type_override", ""),
         "qa_id": item.metadata.get("qa_id", item.sample_id),
     }
-    result = evaluate_unified_sample(record)
+    record["dataset"] = dataset
+    record["question"] = item.question
+    if correctness_reward_mode is None:
+        result = evaluate_unified_sample(record)
+        strict = int(result["strict_exact_match"])
+        return {
+            "reward": float(strict),
+            "total_reward": float(strict),
+            "correctness_reward": float(strict),
+            "format_reward": 0.0,
+            "loop_penalty": 0.0,
+            "strict_exact_match": strict,
+            "reward_mode": "benchmark_exact",
+            "evaluator": "unified_evaluation_exact",
+            "prediction": result.get("evaluated_answer", ""),
+            "metric": result.get("metric", ""),
+            "note": result.get("evaluation_note", ""),
+            "canonical_prediction": result.get("normalized_prediction", ""),
+            "canonical_target": result.get("normalized_ground_truth", ""),
+        }
+    result = score_training_record(record, mode=correctness_reward_mode)
+    correctness = float(result["correctness_reward"])
+    # Relay GRPO currently has no enabled auxiliary format reward or loop
+    # penalty. Keep the aggregation boundary explicit so those established
+    # components remain unchanged (zero) in both reward modes.
+    format_reward = 0.0
+    loop_penalty = 0.0
+    total_reward = correctness + format_reward + loop_penalty
     return {
-        "reward": float(result["strict_exact_match"]),
-        "evaluator": "unified_evaluation_exact",
+        "reward": float(total_reward),
+        "total_reward": float(total_reward),
+        "correctness_reward": correctness,
+        "format_reward": format_reward,
+        "loop_penalty": loop_penalty,
+        "strict_exact_match": int(result["strict_exact_match"]),
+        "reward_mode": correctness_reward_mode,
+        "evaluator": "answer_type_rewards",
         "prediction": result.get("evaluated_answer", ""),
         "metric": result.get("metric", ""),
         "note": result.get("evaluation_note", ""),
         "canonical_prediction": result.get("normalized_prediction", ""),
         "canonical_target": result.get("normalized_ground_truth", ""),
+        "effective_answer_type": result.get("effective_answer_type", ""),
+        "reward_details": result,
     }
 
 
-def answer_reward(response: str, item: MapQuestion) -> float:
+def answer_reward(
+    response: str,
+    item: MapQuestion,
+    *,
+    correctness_reward_mode: str | None = None,
+) -> float:
     """Compatibility wrapper used by callers that only require scalar reward."""
-    return evaluate_answer(response, item)["reward"]
+    return evaluate_answer(
+        response, item, correctness_reward_mode=correctness_reward_mode
+    )["reward"]
 
 
 def _normalise(value: str) -> str:

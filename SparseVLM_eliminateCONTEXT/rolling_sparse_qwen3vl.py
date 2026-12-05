@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import os
 import re
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -376,7 +377,13 @@ def load_model(model_name: str | None, adapter_path: Path | None, *, load_in_4bi
         elif adapter_base and model_name != adapter_base:
             raise ValueError(f"Adapter expects base {adapter_base!r}, but --model is {model_name!r}.")
     model_name = model_name or "Qwen/Qwen3-VL-8B-Thinking"
-    kwargs = dict(device_map="auto", attn_implementation="eager")
+    # torchrun launches one complete quantized model replica per GPU.  An
+    # automatic device map would otherwise shard each replica across every
+    # visible GPU and make data-parallel training impossible.
+    local_rank = os.environ.get("LOCAL_RANK")
+    device_map = ({"": f"cuda:{int(local_rank)}"}
+                  if local_rank is not None else "auto")
+    kwargs = dict(device_map=device_map, attn_implementation="eager")
     if load_in_4bit:
         # Match the frozen backbone used by the Debug_GRPO QLoRA trainer.
         kwargs.update(torch_dtype=torch.bfloat16, quantization_config=BitsAndBytesConfig(

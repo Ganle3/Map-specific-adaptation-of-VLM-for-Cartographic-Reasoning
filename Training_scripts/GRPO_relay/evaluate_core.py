@@ -10,6 +10,7 @@ import time
 from pathlib import Path
 
 import torch
+import torch.distributed as dist
 from PIL import Image
 
 THIS_DIR = Path(__file__).resolve().parent
@@ -26,6 +27,7 @@ from rolling_sparse_qwen3vl import load_model
 from utils import (build_adapter_only_prefill, decoder_hidden_size,
                    encode_global_image, generate_from_relays)
 from relay_module import RelayModule
+from distributed_utils import initialize
 from only_visual_relay.layout import build_prefill as build_only_visual_prefill
 from Image_question_shared_relay.layout import build_prefill as build_shared_prefill
 from Image_question_CoT_shared_relay.layout import build_prefill as build_cot_prefill
@@ -140,6 +142,10 @@ def main() -> None:
     parser.add_argument("--run-dir", type=Path, required=True)
     parser.add_argument("--checkpoint-steps", type=int, nargs="+", required=True)
     parser.add_argument("--output-subdir", required=True)
+    parser.add_argument(
+        "--correctness-reward-mode", choices=("benchmark_exact", "binary", "continuous"),
+        default="benchmark_exact",
+    )
     parser.add_argument("--max-new-tokens", type=int, default=500)
     parser.add_argument("--max-pixels", type=int, default=1_000_000)
     parser.add_argument("--num-relay-tokens", type=int, default=2)
@@ -150,6 +156,7 @@ def main() -> None:
     parser.add_argument("--no-load-in-4bit", action="store_false", dest="load_in_4bit")
     parser.set_defaults(load_in_4bit=True)
     args = parser.parse_args()
+    rank, world_size = initialize()
     expected_placement = {
         "adapter_only": "none",
         "only_visual": "after_vision_end",
@@ -172,7 +179,8 @@ def main() -> None:
     records = load_evaluation_questions(args.dataset, args.mapverse_root, args.mapwise_root)
     output = args.run_dir / args.output_subdir
     output.mkdir(parents=True, exist_ok=True)
-    response_path = output / "responses.jsonl"
+    response_path = output / ("responses.jsonl" if world_size == 1
+                              else f"responses.rank{rank}.jsonl")
     completed: dict[tuple[int, int], dict] = {}
     if response_path.exists():
         for line in response_path.read_text(encoding="utf-8").splitlines():
@@ -186,7 +194,8 @@ def main() -> None:
         # visual features cannot be reused between checkpoints.
         for step in steps:
             pending = [index for index in range(1, len(records) + 1)
-                       if (step, index) not in completed]
+                       if (index - 1) % world_size == rank
+                       and (step, index) not in completed]
             if not pending:
                 continue
             adapter_path = (args.adapter if step == 0
@@ -237,6 +246,8 @@ def main() -> None:
                     )
 
             for dataset_index, item in enumerate(records, start=1):
+                if (dataset_index - 1) % world_size != rank:
+                    continue
                 if (step, dataset_index) in completed:
                     continue
                 inference_started = time.perf_counter()
@@ -288,7 +299,12 @@ def main() -> None:
                 eos = model.generation_config.eos_token_id
                 eos = set(map(int, eos)) if isinstance(eos, (list, tuple, set)) else {int(eos)}
                 terminated = bool(tokens.numel() and int(tokens[-1]) in eos)
-                evaluation = evaluate_answer(response, item)
+                evaluation = evaluate_answer(
+                    response, item,
+                    correctness_reward_mode=(None if args.correctness_reward_mode
+                                             == "benchmark_exact" else
+                                             args.correctness_reward_mode),
+                )
                 row = {
                     "checkpoint_step": step, "dataset_index": dataset_index,
                     "qa_id": item.sample_id,
@@ -323,6 +339,19 @@ def main() -> None:
             if torch.cuda.is_available():
                 torch.cuda.empty_cache()
 
+    if world_size > 1:
+        dist.barrier()
+        if rank != 0:
+            dist.destroy_process_group()
+            return
+        completed = {}
+        for worker_rank in range(world_size):
+            worker_file = output / f"responses.rank{worker_rank}.jsonl"
+            for line in worker_file.read_text(encoding="utf-8").splitlines():
+                if line.strip():
+                    row = json.loads(line)
+                    completed[(int(row["checkpoint_step"]), int(row["dataset_index"]))] = row
+
     expected = len(records)
     summaries = []
     for step in steps:
@@ -330,7 +359,8 @@ def main() -> None:
                 if (step, index) in completed]
         if len(part) != expected:
             raise RuntimeError(f"Step {step} has {len(part)}/{expected} completed evaluations")
-        correct = sum(row["reward"] for row in part)
+        strict_correct = sum(int(row["evaluation"]["strict_exact_match"]) for row in part)
+        reward_sum = sum(float(row["evaluation"]["correctness_reward"]) for row in part)
         non_truncated = [row for row in part if row["terminated"]]
         non_truncated_count = len(non_truncated)
         if non_truncated_count:
@@ -345,8 +375,11 @@ def main() -> None:
             average_inference_tokens = None
         summaries.append({
             "checkpoint": "initial" if step == 0 else f"checkpoint-{step}",
-            "step": step, "total": expected, "correct": int(correct),
-            "accuracy": correct / expected,
+            "step": step, "total": expected, "correct": strict_correct,
+            "accuracy": strict_correct / expected,
+            "strict_exact_match_accuracy": strict_correct / expected,
+            "mean_correctness_reward": reward_sum / expected,
+            "reward_mode": args.correctness_reward_mode,
             "truncated": sum(not row["terminated"] for row in part),
             "non_truncated": non_truncated_count,
             "average_inference_time_seconds": average_inference_time_seconds,
@@ -361,6 +394,8 @@ def main() -> None:
         writer.writerows(summaries)
     print(json.dumps({"evaluation": str(args.dataset), "summary": summaries},
                      ensure_ascii=False), flush=True)
+    if world_size > 1:
+        dist.destroy_process_group()
 
 
 if __name__ == "__main__":
