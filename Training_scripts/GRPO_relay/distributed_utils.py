@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from datetime import timedelta
 
 import torch
 import torch.distributed as dist
@@ -16,7 +17,13 @@ def initialize() -> tuple[int, int]:
         raise RuntimeError("Distributed GRPO requires CUDA on every worker")
     local_rank = int(os.environ["LOCAL_RANK"])
     torch.cuda.set_device(local_rank)
-    dist.init_process_group(backend="nccl", init_method="env://")
+    timeout_minutes = int(os.environ.get("GRPO_DISTRIBUTED_TIMEOUT_MINUTES", "10"))
+    if timeout_minutes < 1:
+        raise ValueError("GRPO_DISTRIBUTED_TIMEOUT_MINUTES must be positive")
+    dist.init_process_group(
+        backend="nccl", init_method="env://",
+        timeout=timedelta(minutes=timeout_minutes),
+    )
     return dist.get_rank(), dist.get_world_size()
 
 

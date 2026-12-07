@@ -59,6 +59,7 @@ def load_mapverse_questions(
     limit: int | None = None,
     recoverable_only: bool = False,
     apply_mapwise_training_filter: bool = False,
+    log_filter_summary: bool = True,
 ) -> list[MapQuestion]:
     """Load MapVerse-only or unified MapVerse/MapWise JSON records.
 
@@ -113,10 +114,20 @@ def load_mapverse_questions(
             break
     if not records:
         raise ValueError("No usable questions after dataset filtering.")
-    if skipped:
+    if skipped and log_filter_summary:
         print(
             "[MAPWISE TRAINING FILTER] "
-            + json.dumps({"skipped": sum(skipped.values()), "by_reason": dict(skipped)}, sort_keys=True),
+            + json.dumps({
+                "source_rows": len(rows),
+                "loaded": len(records),
+                "template_40_loaded": sum(
+                    int(item.metadata.get("template_no", -1)) == 40
+                    for item in records
+                    if str(item.metadata.get("dataset", "")).casefold() == "mapwise"
+                ),
+                "skipped": sum(skipped.values()),
+                "by_reason": dict(skipped),
+            }, sort_keys=True),
             flush=True,
         )
     return records

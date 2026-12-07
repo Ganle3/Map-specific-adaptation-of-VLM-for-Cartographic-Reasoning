@@ -5,8 +5,10 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import random
 import sys
+import time
 from pathlib import Path
 
 import torch
@@ -582,6 +584,7 @@ def main() -> None:
         mapwise_root=args.mapwise_root,
         limit=args.end_index,
         apply_mapwise_training_filter=True,
+        log_filter_summary=(rank == 0),
     )
     records = list(enumerate(all_records[args.start_index - 1:args.end_index], start=args.start_index))
     if not records:
@@ -876,13 +879,30 @@ def main() -> None:
                         processor, [image], build_cartographic_prompt(item.question), device, args.max_pixels
                     )
                     global_features = encode_global_image(model, source_inputs)
-                    group = [generate_rollout(
-                        model, processor, policy, item, source_inputs, global_features,
-                        args.max_new_tokens, rollout_id, args.policy_kind,
-                        args.relay_layer_mode,
-                        args.relay_visible_scope,
-                        args.correctness_reward_mode,
-                    ) for rollout_id in range(args.group_size)]
+                    group = []
+                    log_rollout_progress = os.environ.get("GRPO_LOG_ROLLOUT_PROGRESS") == "1"
+                    for rollout_id in range(args.group_size):
+                        rollout_started = time.monotonic()
+                        if log_rollout_progress:
+                            print(
+                                f"[ROLLOUT_START] rank={rank} batch={generation_batch} "
+                                f"dataset_index={dataset_index} rollout={rollout_id}",
+                                flush=True,
+                            )
+                        group.append(generate_rollout(
+                            model, processor, policy, item, source_inputs, global_features,
+                            args.max_new_tokens, rollout_id, args.policy_kind,
+                            args.relay_layer_mode,
+                            args.relay_visible_scope,
+                            args.correctness_reward_mode,
+                        ))
+                        if log_rollout_progress:
+                            print(
+                                f"[ROLLOUT_DONE] rank={rank} batch={generation_batch} "
+                                f"dataset_index={dataset_index} rollout={rollout_id} "
+                                f"seconds={time.monotonic() - rollout_started:.1f}",
+                                flush=True,
+                            )
                     rewards = [row["reward"] for row in group]
                     advantages = group_advantages(rewards, device).detach().cpu()
                     # The eight questions form one logical optimizer batch, but
@@ -899,6 +919,7 @@ def main() -> None:
                                             cached_global_features, cached_question_tokens,
                                             group, advantages))
                     payload = {
+                        "rank": rank,
                         "generation_batch": generation_batch, "optimizer_step_before_update": step,
                         "dataset_index": dataset_index, "qa_id": item.sample_id,
                         "rewards": rewards, "advantages": advantages.tolist(),
