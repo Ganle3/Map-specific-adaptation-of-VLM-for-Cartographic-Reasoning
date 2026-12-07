@@ -194,7 +194,7 @@ def main() -> None:
         choices=("binary", "continuous"),
         default="binary",
         help=("binary preserves strict exact-match ablations; continuous uses "
-              "answer-type-specific partial correctness for MAPWise."),
+              "answer-type-specific partial correctness for MapWise and MapVerse."),
     )
     parser.add_argument("--mapverse-root", type=Path, required=True)
     parser.add_argument("--mapwise-root", type=Path, required=True)

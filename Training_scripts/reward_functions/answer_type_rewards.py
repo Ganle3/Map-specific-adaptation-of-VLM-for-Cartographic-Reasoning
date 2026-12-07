@@ -10,6 +10,7 @@ import importlib.util
 import math
 import re
 import sys
+from decimal import Decimal
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -290,6 +291,139 @@ def _score_ranking(gold: str, pred: str, country: Any) -> dict[str, Any]:
     )
 
 
+def _mapverse_tokens(value: Any) -> list[str]:
+    """MapVerse notebook ``clean`` + whitespace tokenization."""
+    return mapverse_exact.normalize_text(value).split()
+
+
+def _token_f1(gold: Any, pred: Any) -> float:
+    """Multiset token F1 used by MapVerse's Single Entity analysis."""
+    gold_tokens = _mapverse_tokens(gold)
+    pred_tokens = _mapverse_tokens(pred)
+    if not gold_tokens or not pred_tokens:
+        return float(gold_tokens == pred_tokens)
+    gold_counts: dict[str, int] = {}
+    pred_counts: dict[str, int] = {}
+    for token in gold_tokens:
+        gold_counts[token] = gold_counts.get(token, 0) + 1
+    for token in pred_tokens:
+        pred_counts[token] = pred_counts.get(token, 0) + 1
+    overlap = sum(
+        min(count, pred_counts.get(token, 0))
+        for token, count in gold_counts.items()
+    )
+    if overlap == 0:
+        return 0.0
+    precision = overlap / len(pred_tokens)
+    recall = overlap / len(gold_tokens)
+    return 2.0 * precision * recall / (precision + recall)
+
+
+def _mapverse_list(value: Any) -> list[str]:
+    """Parse the comma-oriented list format used by MapVerse's notebook."""
+    text = mapverse_exact.extract_final_answer(value)
+    text = re.sub(r"([,;])\s*(?:and|&)\s+", r"\1 ", text, flags=re.I)
+    separators = r"[,;\n]+"
+    if not re.search(separators, text):
+        separators = r"\s+(?:and|&)\s+"
+    parts = re.split(separators, text)
+    normalized = []
+    for part in parts:
+        item = mapverse_exact.normalize_text(part)
+        item = re.sub(r"\b(?:a|an|the)\b", " ", item)
+        item = re.sub(r"\s+", " ", item).strip()
+        if item:
+            normalized.append(item)
+    return normalized
+
+
+def _mapverse_listing_score(gold: Any, pred: Any) -> dict[str, Any]:
+    gold_set = set(_mapverse_list(gold))
+    pred_set = set(_mapverse_list(pred))
+    score = _entity_f1(gold_set, pred_set)
+    return _base_result(
+        score=score,
+        strict=bool(gold_set) and gold_set == pred_set,
+        metric="mapverse_listing_set_f1",
+        gold=sorted(gold_set),
+        pred=sorted(pred_set),
+        entity_f1=score,
+    )
+
+
+def _mapverse_ranking_score(gold: Any, pred: Any) -> dict[str, Any]:
+    """MapVerse notebook mean precision across all rank prefixes."""
+    gold_items = _mapverse_list(gold)
+    pred_items = _mapverse_list(pred)
+    max_len = max(len(gold_items), len(pred_items))
+    if max_len == 0:
+        score = 0.0
+    else:
+        precisions = []
+        for k in range(1, max_len + 1):
+            relevant_prefix = set(gold_items[:k])
+            retrieved_prefix = pred_items[:k]
+            relevant = sum(item in relevant_prefix for item in retrieved_prefix)
+            precisions.append(relevant / k)
+        score = sum(precisions) / len(precisions)
+    return _base_result(
+        score=score,
+        strict=bool(gold_items) and gold_items == pred_items,
+        metric="mapverse_ranking_mean_prefix_precision",
+        gold=gold_items,
+        pred=pred_items,
+        prefix_mean_precision=score,
+    )
+
+
+def _mapverse_count_score(gold: Any, pred: Any) -> dict[str, Any]:
+    """One minus the notebook's normalized Euclidean numeric distance."""
+    exact = mapverse_exact.evaluate_exact(pred, gold, "Counting")
+    surface_gold = mapverse_exact.normalize_text(gold)
+    surface_pred = mapverse_exact.normalize_text(pred)
+    surface_exact = bool(surface_gold) and surface_gold == surface_pred
+    gold_values = [Decimal(value) for value in mapverse_exact._numeric_signature(gold)]
+    pred_values = [Decimal(value) for value in mapverse_exact._numeric_signature(pred)]
+    valid = bool(gold_values) and len(gold_values) == len(pred_values)
+    if exact["correct"] or surface_exact:
+        score = 1.0
+    elif not valid:
+        score = 0.0
+    else:
+        distance = math.sqrt(sum(float(g - p) ** 2 for g, p in zip(gold_values, pred_values)))
+        gold_norm = math.sqrt(sum(float(value) ** 2 for value in gold_values))
+        pred_norm = math.sqrt(sum(float(value) ** 2 for value in pred_values))
+        denominator = gold_norm + pred_norm
+        score = 1.0 - distance / denominator if denominator else 0.0
+    return _base_result(
+        score=score,
+        strict=bool(exact["correct"] or surface_exact),
+        metric="mapverse_count_one_minus_normalized_euclidean",
+        gold=[str(value) for value in gold_values] if gold_values else exact["ground_truth_canonical"],
+        pred=[str(value) for value in pred_values] if pred_values else exact["prediction_canonical"],
+        note="Non-numeric unequal answers receive zero." if not valid and not exact["correct"] else "",
+    )
+
+
+def _mapverse_text_score(
+    gold: Any,
+    pred: Any,
+    *,
+    answer_type: str,
+) -> dict[str, Any]:
+    gold_normalized = mapverse_exact.normalize_text(gold)
+    pred_normalized = mapverse_exact.normalize_text(pred)
+    score = _token_f1(gold, pred)
+    return _base_result(
+        score=score,
+        strict=bool(gold_normalized) and gold_normalized == pred_normalized,
+        metric=f"mapverse_{answer_type.casefold().replace(' ', '_')}_token_f1",
+        gold=gold_normalized,
+        pred=pred_normalized,
+        token_f1=score,
+    )
+
+
 def _answer_type(record: Mapping[str, Any]) -> str:
     raw = str(
         record.get("ground_truth_type", record.get("answer_type", ""))
@@ -300,6 +434,7 @@ def _answer_type(record: Mapping[str, Any]) -> str:
         "single entity": "single", "single": "single",
         "range": "range", "list": "list", "listing": "list",
         "rank": "rank", "ranking": "rank",
+        "reasoning": "reasoning", "others": "others", "other": "others",
     }
     if raw not in aliases:
         raise RewardMetadataError(f"Unsupported answer type {raw!r}")
@@ -415,29 +550,67 @@ def score_mapwise_record(
 def score_training_record(
     record: Mapping[str, Any], *, mode: str = "continuous",
 ) -> dict[str, Any]:
-    """Dataset-aware training scorer; MapVerse retains its established exact reward."""
+    """Dataset-aware answer-type scorer for MapWise and MapVerse."""
     dataset = str(record.get("dataset", "mapwise")).casefold().strip()
     if dataset == "mapwise":
         return score_mapwise_record(record, mode=mode)
     if dataset != "mapverse":
         raise RewardMetadataError(f"Unsupported dataset {dataset!r}")
-    pred, extraction_method = mapwise_exact.resolve_prediction_answer(record)
-    exact = mapverse_exact.evaluate_exact(
-        pred,
-        record.get("ground_truth", ""),
-        record.get("ground_truth_type", ""),
-    )
-    strict = int(bool(exact.get("correct", exact.get("reward", 0))))
-    return {
-        "correctness_reward": float(strict),
-        "continuous_correctness_reward": float(strict),
-        "strict_exact_match": strict,
-        "metric": "mapverse_exact",
-        "normalized_ground_truth": exact.get("ground_truth_canonical", ""),
-        "normalized_prediction": exact.get("prediction_canonical", ""),
-        "evaluation_note": "MapVerse retains established exact correctness.",
+    if mode not in REWARD_MODES:
+        raise ValueError(f"mode must be one of {REWARD_MODES}, got {mode!r}")
+    response = record.get("final_answer") or record.get("raw_response") or ""
+    pred = mapverse_exact.extract_final_answer(response)
+    extraction_method = "mapverse_final_answer" if pred else "not_extractable"
+    gold = str(record.get("ground_truth", "") or "").strip()
+    effective_type = _answer_type(record)
+    declared_type = str(
+        record.get("ground_truth_type", record.get("answer_type", ""))
+    ).strip()
+
+    if not pred:
+        result = _base_result(
+            score=0.0, strict=False, metric="not_extractable",
+            gold="", pred="", note="No extractable final answer.",
+        )
+    elif effective_type == "binary":
+        exact = mapverse_exact.evaluate_exact(pred, gold, "Boolean")
+        result = _base_result(
+            score=float(exact["correct"]), strict=bool(exact["correct"]),
+            metric="mapverse_boolean_exact",
+            gold=exact["ground_truth_canonical"],
+            pred=exact["prediction_canonical"],
+        )
+    elif effective_type == "count":
+        result = _mapverse_count_score(gold, pred)
+    elif effective_type == "single":
+        exact = mapverse_exact.evaluate_exact(pred, gold, "Single Entity")
+        result = _mapverse_text_score(gold, pred, answer_type="single_entity")
+        if exact["correct"]:
+            result["correctness_reward"] = 1.0
+            result["strict_exact_match"] = 1
+    elif effective_type == "list":
+        result = _mapverse_listing_score(gold, pred)
+    elif effective_type == "rank":
+        result = _mapverse_ranking_score(gold, pred)
+    elif effective_type in {"reasoning", "others"}:
+        result = _mapverse_text_score(gold, pred, answer_type=declared_type)
+        result["evaluation_note"] = (
+            "Deterministic token F1 replaces the original notebook's external "
+            "Gemini equivalence judge for online GRPO reward."
+        )
+    else:  # pragma: no cover - guarded by _answer_type
+        raise RewardMetadataError(f"Unsupported MapVerse answer type {effective_type!r}")
+
+    continuous_score = float(result["correctness_reward"])
+    if mode == "binary":
+        result["correctness_reward"] = float(result["strict_exact_match"])
+        result["metric"] = f"{result['metric']}_binary_ablation"
+    result.update({
         "reward_mode": mode,
-        "effective_answer_type": _answer_type(record),
+        "continuous_correctness_reward": continuous_score,
+        "effective_answer_type": effective_type,
+        "declared_answer_type": declared_type,
         "evaluated_answer": pred,
         "answer_extraction_method": extraction_method,
-    }
+    })
+    return result

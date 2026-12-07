@@ -8,6 +8,7 @@ import unittest
 from answer_type_rewards import (
     RewardMetadataError,
     score_mapwise_record,
+    score_training_record,
     validate_mapwise_training_record,
 )
 
@@ -184,6 +185,60 @@ class AnswerTypeRewardTests(unittest.TestCase):
         self.assertEqual(oxford["correctness_reward"], 1.0)
         self.assertEqual(internal_and["correctness_reward"], 1.0)
         self.assertEqual(long_internal_and["correctness_reward"], 1.0)
+
+
+class MapVerseAnswerTypeRewardTests(unittest.TestCase):
+    def score(self, answer_type, gold, pred, mode="continuous"):
+        row = {
+            "dataset": "mapverse",
+            "ground_truth_type": answer_type,
+            "ground_truth": gold,
+            "raw_response": f"Final answer: {pred}",
+        }
+        return score_training_record(row, mode=mode)
+
+    def test_boolean_remains_categorical_exact(self):
+        self.assertEqual(self.score("Boolean", "Yes", "yes because it does")["correctness_reward"], 1.0)
+        self.assertEqual(self.score("Boolean", "East", "West")["correctness_reward"], 0.0)
+
+    def test_counting_uses_one_minus_normalized_euclidean_distance(self):
+        result = self.score("Counting", "5", "3")
+        self.assertTrue(math.isclose(result["correctness_reward"], 0.75))
+        self.assertEqual(result["strict_exact_match"], 0)
+        self.assertEqual(self.score("Counting", "zero", "0")["correctness_reward"], 1.0)
+
+    def test_single_entity_uses_token_f1_but_preserves_strict_exact(self):
+        partial = self.score("Single Entity", "New York City", "New York")
+        self.assertTrue(math.isclose(partial["correctness_reward"], 0.8))
+        self.assertEqual(partial["strict_exact_match"], 0)
+        self.assertEqual(self.score("Single Entity", "California", "CA")["correctness_reward"], 1.0)
+
+    def test_listing_uses_unordered_set_f1(self):
+        exact = self.score("Listing", "Paris, London", "London and Paris")
+        partial = self.score("Listing", "Paris, London", "Paris")
+        self.assertEqual(exact["correctness_reward"], 1.0)
+        self.assertTrue(math.isclose(partial["correctness_reward"], 2 / 3))
+
+    def test_ranking_uses_mapverse_prefix_precision(self):
+        exact = self.score(
+            "Ranking", "Albany, Boston, Chicago", "Albany, Boston, Chicago"
+        )
+        swapped = self.score(
+            "Ranking", "Albany, Boston, Chicago", "Albany, Chicago, Boston"
+        )
+        self.assertEqual(exact["correctness_reward"], 1.0)
+        self.assertTrue(math.isclose(swapped["correctness_reward"], (1 + 0.5 + 1) / 3))
+        self.assertEqual(swapped["strict_exact_match"], 0)
+
+    def test_reasoning_is_deterministic_token_f1(self):
+        result = self.score("Reasoning", "north of Texas", "Texas is north")
+        self.assertTrue(math.isclose(result["correctness_reward"], 2 / 3))
+        self.assertIn("Gemini", result["evaluation_note"])
+
+    def test_binary_mode_uses_strict_exact_for_mapverse(self):
+        result = self.score("Single Entity", "New York City", "New York", mode="binary")
+        self.assertEqual(result["correctness_reward"], 0.0)
+        self.assertTrue(math.isclose(result["continuous_correctness_reward"], 0.8))
 
 
 if __name__ == "__main__":

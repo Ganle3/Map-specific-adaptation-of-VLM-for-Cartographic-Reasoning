@@ -183,10 +183,10 @@ def evaluate_answer(
 ) -> dict:
     """Compute a training reward while preserving the historical binary mode.
 
-    MapWise Range answers require numeric endpoint comparison (for example
-    ``14-15.9%`` equals ``14.0%-15.9%``), which a string-only reward cannot
-    safely reproduce. MapVerse keeps its existing Boolean/Counting/Entity
-    evaluator. Neither path uses an LLM judge or fuzzy similarity.
+    MapWise and MapVerse use deterministic answer-type-specific rewards.
+    MapVerse follows the metrics in its evaluation notebooks (numeric
+    distance, token/set F1, and ranking prefix precision) without invoking an
+    external LLM judge during online training.
     """
     dataset = str(item.metadata.get("dataset", "mapverse")).casefold()
     if dataset not in {"mapwise", "mapverse"}:

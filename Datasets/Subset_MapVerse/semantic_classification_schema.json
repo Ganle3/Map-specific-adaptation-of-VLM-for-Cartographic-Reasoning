@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "classifications": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "source_row": { "type": "integer" },
+          "ability_level": {
+            "type": "string",
+            "enum": ["L0", "L1", "L2", "L3", "L4"]
+          },
+          "reason": { "type": "string" },
+          "confidence": {
+            "type": "string",
+            "enum": ["high", "medium", "low"]
+          }
+        },
+        "required": ["source_row", "ability_level", "reason", "confidence"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["classifications"],
+  "additionalProperties": false
+}

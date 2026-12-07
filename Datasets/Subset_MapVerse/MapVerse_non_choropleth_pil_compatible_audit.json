@@ -1,0 +1,242 @@
+{
+  "source_questions": 10418,
+  "source_images": 893,
+  "pil_compatible_questions": 10325,
+  "pil_compatible_images": 888,
+  "removed_questions": 93,
+  "invalid_images": {
+    "211.svg": "UnidentifiedImageError: cannot identify image file 'C:\\\\Users\\\\junyhuang\\\\Thesis\\\\MapVerse\\\\data\\\\imgs\\\\211.svg'",
+    "22.png": "FileNotFoundError: [Errno 2] No such file or directory: 'C:\\\\Users\\\\junyhuang\\\\Thesis\\\\MapVerse\\\\data\\\\imgs\\\\22.png'",
+    "385.svg": "UnidentifiedImageError: cannot identify image file 'C:\\\\Users\\\\junyhuang\\\\Thesis\\\\MapVerse\\\\data\\\\imgs\\\\385.svg'",
+    "407.svg": "UnidentifiedImageError: cannot identify image file 'C:\\\\Users\\\\junyhuang\\\\Thesis\\\\MapVerse\\\\data\\\\imgs\\\\407.svg'",
+    "51.svg": "UnidentifiedImageError: cannot identify image file 'C:\\\\Users\\\\junyhuang\\\\Thesis\\\\MapVerse\\\\data\\\\imgs\\\\51.svg'"
+  },
+  "invalid_records": [
+    {
+      "source_row": 396,
+      "image_name": "41.gif",
+      "missing_fields": [
+        "correct_answer"
+      ]
+    },
+    {
+      "source_row": 578,
+      "image_name": "60.jpg",
+      "missing_fields": [
+        "correct_answer"
+      ]
+    },
+    {
+      "source_row": 580,
+      "image_name": "60.jpg",
+      "missing_fields": [
+        "correct_answer"
+      ]
+    },
+    {
+      "source_row": 763,
+      "image_name": "79.jpg",
+      "missing_fields": [
+        "correct_answer"
+      ]
+    },
+    {
+      "source_row": 868,
+      "image_name": "90.png",
+      "missing_fields": [
+        "correct_answer"
+      ]
+    },
+    {
+      "source_row": 1041,
+      "image_name": "108.png",
+      "missing_fields": [
+        "correct_answer"
+      ]
+    },
+    {
+      "source_row": 1119,
+      "image_name": "116.jpg",
+      "missing_fields": [
+        "correct_answer"
+      ]
+    },
+    {
+      "source_row": 1138,
+      "image_name": "118.jpg",
+      "missing_fields": [
+        "correct_answer"
+      ]
+    },
+    {
+      "source_row": 1312,
+      "image_name": "136.png",
+      "missing_fields": [
+        "correct_answer"
+      ]
+    },
+    {
+      "source_row": 1803,
+      "image_name": "187.jpg",
+      "missing_fields": [
+        "correct_answer"
+      ]
+    },
+    {
+      "source_row": 1983,
+      "image_name": "204.jpg",
+      "missing_fields": [
+        "correct_answer"
+      ]
+    },
+    {
+      "source_row": 3599,
+      "image_name": "370.jpg",
+      "missing_fields": [
+        "correct_answer"
+      ]
+    },
+    {
+      "source_row": 3641,
+      "image_name": "375.png",
+      "missing_fields": [
+        "correct_answer"
+      ]
+    },
+    {
+      "source_row": 4074,
+      "image_name": "418.jpg",
+      "missing_fields": [
+        "correct_answer"
+      ]
+    },
+    {
+      "source_row": 4207,
+      "image_name": "431.png",
+      "missing_fields": [
+        "correct_answer"
+      ]
+    },
+    {
+      "source_row": 4967,
+      "image_name": "506.jpg",
+      "missing_fields": [
+        "correct_answer"
+      ]
+    },
+    {
+      "source_row": 5410,
+      "image_name": "549.jpg",
+      "missing_fields": [
+        "correct_answer"
+      ]
+    },
+    {
+      "source_row": 5540,
+      "image_name": "562.png",
+      "missing_fields": [
+        "correct_answer"
+      ]
+    },
+    {
+      "source_row": 6379,
+      "image_name": "593.jpg",
+      "missing_fields": [
+        "correct_answer"
+      ]
+    },
+    {
+      "source_row": 6817,
+      "image_name": "471.jpg",
+      "missing_fields": [
+        "correct_answer"
+      ]
+    },
+    {
+      "source_row": 7000,
+      "image_name": "609.png",
+      "missing_fields": [
+        "correct_answer"
+      ]
+    },
+    {
+      "source_row": 7837,
+      "image_name": "557.jpg",
+      "missing_fields": [
+        "correct_answer"
+      ]
+    },
+    {
+      "source_row": 8061,
+      "image_name": "641.jpg",
+      "missing_fields": [
+        "correct_answer"
+      ]
+    }
+  ],
+  "split_method": "whole-image semantic-label balancing; no keyword classification",
+  "splits": {
+    "train": {
+      "questions": 7325,
+      "images": 638,
+      "ability_distribution": {
+        "L0": 90,
+        "L1": 1288,
+        "L2": 2534,
+        "L3": 3288,
+        "L4": 125
+      },
+      "answer_type_distribution": {
+        "Boolean": 1303,
+        "Counting": 1726,
+        "Listing": 508,
+        "Ranking": 537,
+        "Reasoning": 202,
+        "Single Entity": 3049
+      }
+    },
+    "validation": {
+      "questions": 1000,
+      "images": 85,
+      "ability_distribution": {
+        "L0": 170,
+        "L1": 217,
+        "L2": 230,
+        "L3": 230,
+        "L4": 153
+      },
+      "answer_type_distribution": {
+        "Boolean": 147,
+        "Counting": 145,
+        "Listing": 86,
+        "Ranking": 6,
+        "Reasoning": 25,
+        "Single Entity": 591
+      }
+    },
+    "test": {
+      "questions": 2000,
+      "images": 165,
+      "ability_distribution": {
+        "L0": 340,
+        "L1": 435,
+        "L2": 459,
+        "L3": 460,
+        "L4": 306
+      },
+      "answer_type_distribution": {
+        "Boolean": 267,
+        "Counting": 321,
+        "Listing": 213,
+        "Ranking": 27,
+        "Reasoning": 61,
+        "Single Entity": 1111
+      }
+    }
+  },
+  "image_overlap": {
+    "train_validation": 0,
+    "train_test": 0,
+    "validation_test": 0
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "classification_method": "per-question semantic model judgment; no keyword classifier",
+  "first_pass": {
+    "model": "gpt-6-luna",
+    "questions": 10418,
+    "distribution": {
+      "L0": 943,
+      "L1": 1886,
+      "L2": 3083,
+      "L3": 3864,
+      "L4": 642
+    }
+  },
+  "second_pass": {
+    "model": "gpt-6-astra",
+    "questions_reviewed": 2074,
+    "labels_changed": 741,
+    "review_confidence": {
+      "high": 1170,
+      "low": 155,
+      "medium": 749
+    }
+  },
+  "final": {
+    "questions": 10418,
+    "images": 893,
+    "distribution": {
+      "L0": 605,
+      "L1": 1948,
+      "L2": 3251,
+      "L3": 4029,
+      "L4": 585
+    },
+    "confidence": {
+      "high": 9514,
+      "low": 155,
+      "medium": 749
+    }
+  },
+  "splits": {
+    "train": {
+      "questions": 7418,
+      "images": 644,
+      "ability_distribution": {
+        "L0": 92,
+        "L1": 1298,
+        "L2": 2560,
+        "L3": 3341,
+        "L4": 127
+      }
+    },
+    "validation": {
+      "questions": 1000,
+      "images": 85,
+      "ability_distribution": {
+        "L0": 171,
+        "L1": 217,
+        "L2": 230,
+        "L3": 229,
+        "L4": 153
+      }
+    },
+    "test": {
+      "questions": 2000,
+      "images": 164,
+      "ability_distribution": {
+        "L0": 342,
+        "L1": 433,
+        "L2": 461,
+        "L3": 459,
+        "L4": 305
+      }
+    }
+  },
+  "image_overlap": {
+    "train_validation": 0,
+    "train_test": 0,
+    "validation_test": 0
+  }
+}

@@ -1,0 +1,17 @@
+You are performing careful semantic annotation of map-question difficulty. Read EVERY question in the specified batch individually and classify it from its full meaning. Do not use keyword matching, regexes, scripts, or the existing ability_level. Do not classify from isolated words. Return exactly one classification for every source_row in the batch, in the same order, with a concise question-specific reason.
+
+Rubric and precedence:
+
+L0 - The question asks the reader to obtain information from the legend/key itself: decoding the meaning of a symbol/color/category, reading legend labels, or counting legend categories. A question can be L0 without literally saying "legend" when its answer is a thematic category that must be decoded from the legend (for example, "What income class is Mexico?"). However, directly asking for a named object's visible color, shape, or marker (for example, "What color is Antarctica on this map?") is L1, not L0, because it does not ask what that encoding means. A legend merely obscuring part of the map does not make a question L0.
+
+L1 - Direct lookup or identification of one object or one attribute, with no comparison, aggregation, or spatial reasoning. Context may mention several named places without making the task multi-object. Example: "What is the name of the glacier claimed by both India and Pakistan on the map?" is L1.
+
+L2 - Comparison or aggregation over a single semantic object type/layer/variable. Examples include counting metro stations, comparing population values across regions, finding the largest value in one variable, or counting objects of one type. Geographic units plus one measured variable (for example population by state) remain a single-layer task unless the question explicitly combines another independent layer.
+
+L3 - Spatial reasoning with a single object type/layer or one straightforward spatial relationship: direction, adjacency, bordering, containment, nearest/farthest, relative position, or a spatial restriction. Example: "Among the states that border Texas, which one has the darkest shade?" is L3 because the answer requires the border relationship as a spatial constraint.
+
+L4 - Interaction between two or more genuinely independent object types/layers, multiple simultaneous constraints, or spatial reasoning materially more complex than L3. Examples: metro-bus intersections; cities inside military-control zones; "What is the southernmost hospital that is also at least 2 miles away from the coast?" Components of one system are not automatically separate layers: a metro line connecting stations, a station shared by metro lines, or two named stations in the same network normally remain L3 when the task is connectivity or relative position. Likewise, a geographic unit plus one measured thematic variable remains one layer. Mere mention of several nouns or named entities is not L4.
+
+Resolve overlaps by task substance: legend lookup first; then genuine multi-layer/compound reasoning as L4; then spatial reasoning as L3; then same-layer comparison/aggregation as L2; otherwise direct lookup as L1. Judge whether layers and constraints are genuinely distinct rather than counting nouns. Mark confidence medium or low whenever the wording is ambiguous.
+
+Read the batch file named in the user prompt. Do not modify any file. Your final response must conform to the supplied JSON schema.

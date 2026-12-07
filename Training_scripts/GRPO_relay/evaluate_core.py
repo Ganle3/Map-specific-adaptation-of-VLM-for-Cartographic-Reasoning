@@ -145,6 +145,9 @@ def main() -> None:
     parser.add_argument(
         "--correctness-reward-mode", choices=("benchmark_exact", "binary", "continuous"),
         default="benchmark_exact",
+        help=("benchmark_exact uses the historical strict evaluator; binary uses "
+              "answer-type normalization with 0/1 scores; continuous enables "
+              "answer-type-specific partial scores for MapWise and MapVerse."),
     )
     parser.add_argument("--max-new-tokens", type=int, default=500)
     parser.add_argument("--max-pixels", type=int, default=1_000_000)
