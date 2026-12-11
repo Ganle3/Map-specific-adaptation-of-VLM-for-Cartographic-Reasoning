@@ -15,7 +15,7 @@ from PIL import Image
 
 THIS_DIR = Path(__file__).resolve().parent
 VLM_ROOT = THIS_DIR.parents[1]
-for path in (VLM_ROOT / "SparseVLM_eliminateCONTEXT",):
+for path in (THIS_DIR.parent, VLM_ROOT / "SparseVLM_eliminateCONTEXT"):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
@@ -38,6 +38,8 @@ from Image_question_CoT_shared_relay.dynamic_decode import (
 )
 from encoder_relay.policy import EncoderRelay
 from encoder_relay.layout import build_prefill as build_encoder_prefill
+from GRPO_register.policy import VisionRegisters
+from GRPO_register.layout import build_prefill as build_register_prefill
 from utils import qwen_lm
 
 
@@ -137,7 +139,8 @@ def main() -> None:
                                  "dynamic_cot_relay", "vision_encoder"))
     parser.add_argument("--policy-kind",
                         choices=("adapter_only", "only_visual", "image_question_shared",
-                                 "image_question_cot_shared", "encoder_relay"), required=True)
+                                 "image_question_cot_shared", "encoder_relay",
+                                 "vision_register"), required=True)
     parser.add_argument("--dataset", type=Path, required=True)
     parser.add_argument("--mapverse-root", type=Path, required=True)
     parser.add_argument("--mapwise-root", type=Path, required=True)
@@ -170,6 +173,7 @@ def main() -> None:
         "image_question_shared": "shared_dual_placement",
         "image_question_cot_shared": "dynamic_cot_relay",
         "encoder_relay": "vision_encoder",
+        "vision_register": "vision_encoder",
     }[args.policy_kind]
     if args.placement != expected_placement:
         parser.error(f"{args.policy_kind} requires --placement {expected_placement}")
@@ -223,6 +227,11 @@ def main() -> None:
                         decoder_hidden_size(model),
                         int(qwen_lm(model).model.visual.config.hidden_size),
                         num_relays=args.num_relay_tokens,
+                    ).to(device).eval()
+                elif args.policy_kind == "vision_register":
+                    policy = VisionRegisters(
+                        int(qwen_lm(model).model.visual.config.hidden_size),
+                        num_registers=args.num_relay_tokens,
                     ).to(device).eval()
                 else:
                     policy = RelayModule(
@@ -278,10 +287,12 @@ def main() -> None:
                         source_inputs, global_features
                     )
                     generator = generate_from_relays
-                elif args.policy_kind == "encoder_relay":
+                elif args.policy_kind in {"encoder_relay", "vision_register"}:
                     global_features = None
                     with torch.inference_mode():
-                        augmented, attention = build_encoder_prefill(
+                        builder = (build_encoder_prefill if args.policy_kind == "encoder_relay"
+                                   else build_register_prefill)
+                        augmented, attention = builder(
                             model, processor.tokenizer, source_inputs, policy,
                             item.question, with_grad=False,
                         )

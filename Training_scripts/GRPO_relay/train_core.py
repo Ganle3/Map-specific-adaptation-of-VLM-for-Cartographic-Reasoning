@@ -18,7 +18,7 @@ from PIL import Image
 THIS_DIR = Path(__file__).resolve().parent
 VLM_ROOT = THIS_DIR.parents[1]
 THESIS_ROOT = VLM_ROOT.parent
-for path in (VLM_ROOT / "SparseVLM_eliminateCONTEXT",):
+for path in (THIS_DIR.parent, VLM_ROOT / "SparseVLM_eliminateCONTEXT"):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
@@ -42,6 +42,8 @@ from Image_question_CoT_shared_relay.dynamic_decode import (
 )
 from encoder_relay.policy import EncoderRelay
 from encoder_relay.layout import build_prefill as build_encoder_prefill
+from GRPO_register.policy import VisionRegisters
+from GRPO_register.layout import build_prefill as build_register_prefill
 
 
 _RECOMPUTE_INPUT_KEYS = ("input_ids", "attention_mask", "mm_token_type_ids", "image_grid_thw")
@@ -52,13 +54,15 @@ def _build_scheme_prefill(model, tokenizer, source_inputs, global_features,
                           relay_layer_mode: str = "continuous",
                           relay_visible_scope: str = "image_question",
                           question_text: str | None = None):
-    if policy_kind == "encoder_relay":
-        if isinstance(global_features, dict) and global_features.get("policy_kind") == "encoder_relay":
+    if policy_kind in {"encoder_relay", "vision_register"}:
+        if isinstance(global_features, dict) and global_features.get("policy_kind") == policy_kind:
             return global_features, None
-        if question_text is None:
+        if policy_kind == "encoder_relay" and question_text is None:
             raise ValueError("encoder_relay requires the exact question text")
-        return build_encoder_prefill(model, tokenizer, source_inputs, policy,
-                                     question_text, with_grad=with_grad)
+        builder = (build_encoder_prefill if policy_kind == "encoder_relay"
+                   else build_register_prefill)
+        return builder(model, tokenizer, source_inputs, policy,
+                       question_text, with_grad=with_grad)
     if policy_kind == "adapter_only":
         return build_adapter_only_prefill(source_inputs, global_features)
     builders = {
@@ -196,7 +200,8 @@ def main() -> None:
                                  "dynamic_cot_relay", "vision_encoder"))
     parser.add_argument("--policy-kind",
                         choices=("adapter_only", "only_visual", "image_question_shared",
-                                 "image_question_cot_shared", "encoder_relay"),
+                                 "image_question_cot_shared", "encoder_relay",
+                                 "vision_register"),
                         required=True)
     parser.add_argument("--dataset", type=Path, required=True)
     parser.add_argument(
@@ -308,7 +313,7 @@ def main() -> None:
         parser.error("min-gradient-rms must be non-negative")
     if args.train_adapter and args.policy_kind not in {
             "only_visual", "image_question_shared", "image_question_cot_shared",
-            "encoder_relay"}:
+            "encoder_relay", "vision_register"}:
         if args.policy_kind != "adapter_only":
             parser.error("unsupported adapter-training policy")
     if args.policy_kind == "adapter_only" and not args.train_adapter:
@@ -345,6 +350,7 @@ def main() -> None:
         "image_question_shared": "shared_dual_placement",
         "image_question_cot_shared": "dynamic_cot_relay",
         "encoder_relay": "vision_encoder",
+        "vision_register": "vision_encoder",
     }[args.policy_kind]
     if args.placement != expected_placement:
         parser.error(f"{args.policy_kind} requires --placement {expected_placement}")
@@ -417,6 +423,10 @@ def main() -> None:
         visual_width = int(qwen_lm(model).model.visual.config.hidden_size)
         policy = EncoderRelay(hidden_size, visual_width,
                               num_relays=args.num_relay_tokens).to(device)
+    elif args.policy_kind == "vision_register":
+        visual_width = int(qwen_lm(model).model.visual.config.hidden_size)
+        policy = VisionRegisters(visual_width,
+                                 num_registers=args.num_relay_tokens).to(device)
     else:
         policy = RelayModule(
             hidden_size, num_relays=args.num_relay_tokens,
@@ -440,7 +450,8 @@ def main() -> None:
         })
     optimizer = torch.optim.AdamW(optimizer_groups, weight_decay=0.0)
     optimized = [parameter for group in optimizer.param_groups for parameter in group["params"]]
-    if policy is not None and not args.train_adapter and args.policy_kind != "encoder_relay":
+    if policy is not None and not args.train_adapter and args.policy_kind not in {
+            "encoder_relay", "vision_register"}:
         assert len(optimized) == 1 and optimized[0] is policy.prototypes
     registered = {id(parameter) for parameter in optimized}
     missing_adapter = [name for name, parameter in zip(adapter_parameter_names, adapter_parameters)
@@ -629,7 +640,7 @@ def main() -> None:
                 processor, [image], build_cartographic_prompt(item.question), device, args.max_pixels
             )
             with torch.inference_mode():
-                global_features = (None if args.policy_kind == "encoder_relay"
+                global_features = (None if args.policy_kind in {"encoder_relay", "vision_register"}
                                    else encode_global_image(model, source_inputs))
                 augmented, _ = _build_scheme_prefill(
                     model, processor.tokenizer, source_inputs, global_features,
@@ -742,7 +753,7 @@ def main() -> None:
             "adapter_weight_decay": args.adapter_weight_decay,
             "learning_rate": args.learning_rate,
             "projector_learning_rate": (args.projector_learning_rate
-                                        if args.policy_kind == "encoder_relay" else None),
+                                        if args.policy_kind in {"encoder_relay", "vision_register"} else None),
             "lr_scheduler_type": args.lr_scheduler_type,
             "decay_start_step": args.decay_start_step,
             "decay_final_factor": args.decay_final_factor,
@@ -908,7 +919,7 @@ def main() -> None:
                     source_inputs = _content_inputs(
                         processor, [image], build_cartographic_prompt(item.question), device, args.max_pixels
                     )
-                    if args.policy_kind == "encoder_relay":
+                    if args.policy_kind in {"encoder_relay", "vision_register"}:
                         with torch.no_grad():
                             global_features, _ = _build_scheme_prefill(
                                 model, processor.tokenizer, source_inputs, None,
@@ -951,7 +962,7 @@ def main() -> None:
                     cached_source_inputs = _cache_recompute_inputs(
                         source_inputs, include_pixels=args.train_adapter,
                     )
-                    cached_global_features = (None if args.policy_kind == "encoder_relay"
+                    cached_global_features = (None if args.policy_kind in {"encoder_relay", "vision_register"}
                                               else _move_visual_features(global_features, "cpu"))
                     cached_question_tokens = None
                     prepared_groups.append((dataset_index, item, cached_source_inputs,
@@ -1025,7 +1036,7 @@ def main() -> None:
                         # Only one question's frozen visual cache is resident on
                         # the GPU while its trajectories are recomputed.
                         source_inputs = _move_recompute_inputs(cached_source_inputs, device)
-                        global_features = (None if args.policy_kind == "encoder_relay" or args.train_adapter
+                        global_features = (None if args.policy_kind in {"encoder_relay", "vision_register"} or args.train_adapter
                                            else _move_visual_features(cached_global_features, device))
                         question_tokens = (None if cached_question_tokens is None else
                                            cached_question_tokens.to(device, non_blocking=True))
@@ -1046,7 +1057,7 @@ def main() -> None:
                             # no_grad and older Euler torch/PEFT combinations
                             # have differed in their restoration of grad mode.
                             with torch.enable_grad():
-                                if args.train_adapter and args.policy_kind != "encoder_relay":
+                                if args.train_adapter and args.policy_kind not in {"encoder_relay", "vision_register"}:
                                     # The loaded adapter spans ViT, merger/deepstack merger,
                                     # and language modules. Detached rollout features are
                                     # valid for sampling, but current-policy recomputation
