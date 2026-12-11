@@ -28,6 +28,7 @@ from utils import (build_adapter_only_prefill, decoder_hidden_size,
                    encode_global_image, generate_from_relays)
 from relay_module import RelayModule
 from distributed_utils import initialize
+from evaluation_metrics import summarize_answer_types
 from only_visual_relay.layout import build_prefill as build_only_visual_prefill
 from Image_question_shared_relay.layout import build_prefill as build_shared_prefill
 from Image_question_CoT_shared_relay.layout import build_prefill as build_cot_prefill
@@ -313,6 +314,9 @@ def main() -> None:
                     "qa_id": item.sample_id,
                     "dataset": item.metadata.get("dataset", "mapverse"),
                     "country": item.metadata.get("country", ""),
+                    "answer_type": item.answer_type,
+                    "effective_answer_type": evaluation.get("effective_answer_type", ""),
+                    "range_kind": item.metadata.get("c_or_d", ""),
                     "question": item.question, "ground_truth": item.answer,
                     "response": response, "reward": float(evaluation["reward"]),
                     "evaluation": evaluation, "generated_tokens": int(tokens.numel()),
@@ -387,14 +391,19 @@ def main() -> None:
             "non_truncated": non_truncated_count,
             "average_inference_time_seconds": average_inference_time_seconds,
             "average_inference_tokens": average_inference_tokens,
+            "answer_type_metrics": summarize_answer_types(
+                part, reward_mode=args.correctness_reward_mode),
         })
     (output / "accuracy.json").write_text(
         json.dumps(summaries, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     with (output / "accuracy.csv").open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(summaries[0]))
+        # Keep the historical flat CSV schema; nested type metrics live in JSON.
+        flat_summaries = [{key: value for key, value in summary.items()
+                           if key != "answer_type_metrics"} for summary in summaries]
+        writer = csv.DictWriter(handle, fieldnames=list(flat_summaries[0]))
         writer.writeheader()
-        writer.writerows(summaries)
+        writer.writerows(flat_summaries)
     print(json.dumps({"evaluation": str(args.dataset), "summary": summaries},
                      ensure_ascii=False), flush=True)
     if world_size > 1:
