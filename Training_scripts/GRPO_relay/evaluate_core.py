@@ -28,7 +28,7 @@ from utils import (build_adapter_only_prefill, decoder_hidden_size,
                    encode_global_image, generate_from_relays)
 from relay_module import RelayModule
 from distributed_utils import initialize
-from evaluation_metrics import summarize_answer_types
+from evaluation_metrics import summarize_answer_types, summarize_groups
 from only_visual_relay.layout import build_prefill as build_only_visual_prefill
 from Image_question_shared_relay.layout import build_prefill as build_shared_prefill
 from Image_question_CoT_shared_relay.layout import build_prefill as build_cot_prefill
@@ -36,6 +36,9 @@ from Image_question_CoT_shared_relay.layout import RELAY_VISIBLE_SCOPES
 from Image_question_CoT_shared_relay.dynamic_decode import (
     RELAY_LAYER_MODES, generate_with_cot_relay,
 )
+from encoder_relay.policy import EncoderRelay
+from encoder_relay.layout import build_prefill as build_encoder_prefill
+from utils import qwen_lm
 
 
 IMAGE_SUFFIXES = (".png", ".jpg", ".jpeg", ".webp", ".tif", ".tiff", ".bmp")
@@ -131,10 +134,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--placement", required=True,
                         choices=("none", "after_vision_end", "shared_dual_placement",
-                                 "dynamic_cot_relay"))
+                                 "dynamic_cot_relay", "vision_encoder"))
     parser.add_argument("--policy-kind",
                         choices=("adapter_only", "only_visual", "image_question_shared",
-                                 "image_question_cot_shared"), required=True)
+                                 "image_question_cot_shared", "encoder_relay"), required=True)
     parser.add_argument("--dataset", type=Path, required=True)
     parser.add_argument("--mapverse-root", type=Path, required=True)
     parser.add_argument("--mapwise-root", type=Path, required=True)
@@ -166,6 +169,7 @@ def main() -> None:
         "only_visual": "after_vision_end",
         "image_question_shared": "shared_dual_placement",
         "image_question_cot_shared": "dynamic_cot_relay",
+        "encoder_relay": "vision_encoder",
     }[args.policy_kind]
     if args.placement != expected_placement:
         parser.error(f"{args.policy_kind} requires --placement {expected_placement}")
@@ -214,9 +218,16 @@ def main() -> None:
             device = model.get_input_embeddings().weight.device
             policy = None
             if step != 0 and args.policy_kind != "adapter_only":
-                policy = RelayModule(
-                    decoder_hidden_size(model), num_relays=args.num_relay_tokens,
-                ).to(device).eval()
+                if args.policy_kind == "encoder_relay":
+                    policy = EncoderRelay(
+                        decoder_hidden_size(model),
+                        int(qwen_lm(model).model.visual.config.hidden_size),
+                        num_relays=args.num_relay_tokens,
+                    ).to(device).eval()
+                else:
+                    policy = RelayModule(
+                        decoder_hidden_size(model), num_relays=args.num_relay_tokens,
+                    ).to(device).eval()
                 state = load_policy(
                     policy, checkpoints[step], args.placement, args.policy_kind
                 )
@@ -261,13 +272,22 @@ def main() -> None:
                     processor, [image], build_cartographic_prompt(item.question),
                     device, args.max_pixels
                 )
-                global_features = encode_global_image(model, source_inputs)
                 if step == 0 or args.policy_kind == "adapter_only":
+                    global_features = encode_global_image(model, source_inputs)
                     augmented, attention = build_adapter_only_prefill(
                         source_inputs, global_features
                     )
                     generator = generate_from_relays
+                elif args.policy_kind == "encoder_relay":
+                    global_features = None
+                    with torch.inference_mode():
+                        augmented, attention = build_encoder_prefill(
+                            model, processor.tokenizer, source_inputs, policy,
+                            item.question, with_grad=False,
+                        )
+                    generator = generate_from_relays
                 else:
+                    global_features = encode_global_image(model, source_inputs)
                     builder = {
                         "only_visual": build_only_visual_prefill,
                         "image_question_shared": build_shared_prefill,
@@ -317,6 +337,10 @@ def main() -> None:
                     "answer_type": item.answer_type,
                     "effective_answer_type": evaluation.get("effective_answer_type", ""),
                     "range_kind": item.metadata.get("c_or_d", ""),
+                    "ability_level": item.metadata.get("ability_level", ""),
+                    "question_type": item.metadata.get("question_type", ""),
+                    "map_type": item.metadata.get("map_type", ""),
+                    "geographic_level": item.metadata.get("geographic_level", ""),
                     "question": item.question, "ground_truth": item.answer,
                     "response": response, "reward": float(evaluation["reward"]),
                     "evaluation": evaluation, "generated_tokens": int(tokens.numel()),
@@ -393,17 +417,64 @@ def main() -> None:
             "average_inference_tokens": average_inference_tokens,
             "answer_type_metrics": summarize_answer_types(
                 part, reward_mode=args.correctness_reward_mode),
+            "declared_answer_type_metrics": summarize_groups(part, "answer_type"),
+            "ability_level_metrics": summarize_groups(part, "ability_level"),
+            "question_type_metrics": summarize_groups(part, "question_type"),
+            "map_type_metrics": summarize_groups(part, "map_type"),
+            "geographic_level_metrics": summarize_groups(part, "geographic_level"),
         })
     (output / "accuracy.json").write_text(
         json.dumps(summaries, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     with (output / "accuracy.csv").open("w", newline="", encoding="utf-8") as handle:
         # Keep the historical flat CSV schema; nested type metrics live in JSON.
+        nested_fields = {
+            "answer_type_metrics", "declared_answer_type_metrics",
+            "ability_level_metrics", "question_type_metrics",
+            "map_type_metrics", "geographic_level_metrics",
+        }
         flat_summaries = [{key: value for key, value in summary.items()
-                           if key != "answer_type_metrics"} for summary in summaries]
+                           if key not in nested_fields} for summary in summaries]
         writer = csv.DictWriter(handle, fieldnames=list(flat_summaries[0]))
         writer.writeheader()
         writer.writerows(flat_summaries)
+    breakdown_rows = []
+    dimensions = {
+        "effective_answer_type": "answer_type_metrics",
+        "answer_type": "declared_answer_type_metrics",
+        "ability_level": "ability_level_metrics",
+        "question_type": "question_type_metrics",
+        "map_type": "map_type_metrics",
+        "geographic_level": "geographic_level_metrics",
+    }
+    core_metric_fields = {
+        "dataset", "total", "strict_correct", "accuracy",
+        "strict_exact_match_accuracy", "mean_correctness_reward",
+    }
+    for summary in summaries:
+        for dimension, summary_field in dimensions.items():
+            for category, metrics in summary[summary_field].items():
+                extras = {key: value for key, value in metrics.items()
+                          if key not in core_metric_fields}
+                breakdown_rows.append({
+                    "checkpoint": summary["checkpoint"],
+                    "step": summary["step"],
+                    "dimension": dimension,
+                    "category": category,
+                    "total": metrics["total"],
+                    "strict_correct": metrics["strict_correct"],
+                    "accuracy": metrics["accuracy"],
+                    "mean_correctness_reward": metrics["mean_correctness_reward"],
+                    "additional_metrics_json": json.dumps(
+                        extras, ensure_ascii=False, sort_keys=True
+                    ),
+                })
+    with (output / "accuracy_breakdown.csv").open(
+        "w", newline="", encoding="utf-8"
+    ) as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(breakdown_rows[0]))
+        writer.writeheader()
+        writer.writerows(breakdown_rows)
     print(json.dumps({"evaluation": str(args.dataset), "summary": summaries},
                      ensure_ascii=False), flush=True)
     if world_size > 1:

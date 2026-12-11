@@ -2,14 +2,16 @@
 
 import unittest
 
-from evaluation_metrics import summarize_answer_types
+from evaluation_metrics import summarize_answer_types, summarize_groups
 
 
 def row(answer_type, reward, strict, *, gold="", pred="", range_kind="",
-        details=None):
+        details=None, dataset="mapwise", **metadata):
     return {
+        "dataset": dataset,
         "answer_type": answer_type,
         "range_kind": range_kind,
+        **metadata,
         "evaluation": {
             "effective_answer_type": answer_type,
             "correctness_reward": reward,
@@ -64,9 +66,37 @@ class EvaluationMetricsTests(unittest.TestCase):
         sample = row("binary", 0.0, 0)
         sample["ground_truth"] = "Yes"
         metrics = summarize_answer_types([sample])["binary"]
-        self.assertEqual(metrics["per_class"]["yes"]["support"], 1)
-        self.assertEqual(metrics["per_class"]["yes"]["recall"], 0.0)
-        self.assertEqual(metrics["invalid_predictions"], 1)
+        binary = metrics["yes_no_classification"]
+        self.assertEqual(binary["per_class"]["yes"]["support"], 1)
+        self.assertEqual(binary["per_class"]["yes"]["recall"], 0.0)
+        self.assertEqual(binary["invalid_predictions"], 1)
+
+    def test_mapverse_ranking_uses_rwp_without_mapwise_entity_multiplier(self):
+        metrics = summarize_answer_types([
+            row("rank", 0.75, 0, dataset="mapverse",
+                details={"rankwise_precision": 0.75}),
+        ])["ranking"]
+        self.assertEqual(metrics["mean_rwp"], 0.75)
+        self.assertNotIn("mean_rwp_times_entity_f1", metrics)
+        self.assertNotIn("mean_entity_f1", metrics)
+
+    def test_mapverse_boolean_allows_categorical_labels(self):
+        metrics = summarize_answer_types([
+            row("binary", 1.0, 1, gold="yes", pred="yes", dataset="mapverse"),
+            row("binary", 1.0, 1, gold="blue", pred="blue", dataset="mapverse"),
+        ])["binary"]
+        self.assertEqual(metrics["yes_no_classification"]["total"], 1)
+        self.assertEqual(metrics["categorical_boolean"]["total"], 1)
+        self.assertEqual(metrics["categorical_boolean"]["accuracy"], 1.0)
+
+    def test_metadata_group_accuracy(self):
+        metrics = summarize_groups([
+            row("single", 1.0, 1, ability_level="L0"),
+            row("single", 0.5, 0, ability_level="L0"),
+            row("single", 1.0, 1, ability_level="L1"),
+        ], "ability_level")
+        self.assertEqual(metrics["L0"]["accuracy"], 0.5)
+        self.assertEqual(metrics["L0"]["mean_correctness_reward"], 0.75)
 
 
 if __name__ == "__main__":

@@ -340,6 +340,11 @@ def _mapverse_list(value: Any) -> list[str]:
 def _mapverse_listing_score(gold: Any, pred: Any) -> dict[str, Any]:
     gold_set = set(_mapverse_list(gold))
     pred_set = set(_mapverse_list(pred))
+    intersection = len(gold_set & pred_set)
+    union = len(gold_set | pred_set)
+    precision = intersection / len(pred_set) if pred_set else 0.0
+    recall = intersection / len(gold_set) if gold_set else 0.0
+    jaccard = intersection / union if union else 0.0
     score = _entity_f1(gold_set, pred_set)
     return _base_result(
         score=score,
@@ -348,11 +353,14 @@ def _mapverse_listing_score(gold: Any, pred: Any) -> dict[str, Any]:
         gold=sorted(gold_set),
         pred=sorted(pred_set),
         entity_f1=score,
+        entity_precision=precision,
+        entity_recall=recall,
+        entity_jaccard=jaccard,
     )
 
 
 def _mapverse_ranking_score(gold: Any, pred: Any) -> dict[str, Any]:
-    """MapVerse notebook mean precision across all rank prefixes."""
+    """MapVerse RWP: mean precision across all rank prefixes."""
     gold_items = _mapverse_list(gold)
     pred_items = _mapverse_list(pred)
     max_len = max(len(gold_items), len(pred_items))
@@ -373,6 +381,8 @@ def _mapverse_ranking_score(gold: Any, pred: Any) -> dict[str, Any]:
         gold=gold_items,
         pred=pred_items,
         prefix_mean_precision=score,
+        rankwise_precision=score,
+        rwp=score,
     )
 
 

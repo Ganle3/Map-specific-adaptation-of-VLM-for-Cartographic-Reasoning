@@ -380,7 +380,7 @@ def generate_from_relays(
         max_new_tokens: int, return_dict_in_generate: bool = False,
         output_scores: bool = False, use_cache: bool = True):
     """Generate after an explicit native prefill containing relay embeddings."""
-    if policy_kind not in {"adapter_only", "only_visual", "image_question_shared"}:
+    if policy_kind not in {"adapter_only", "only_visual", "image_question_shared", "encoder_relay"}:
         raise ValueError(f"Unexpected policy_kind={policy_kind!r}")
     if input_ids.shape[0] != 1 or num_beams != 1:
         raise ValueError("Visual-relay generation supports batch size 1 and num_beams=1")
@@ -389,7 +389,7 @@ def generate_from_relays(
 
     visual = mm_encoder_outputs["image"]
     inputs_embeds, visual_mask, deepstack = explicit_relay_decoder_inputs(
-        model, input_ids, visual, relay_embeddings, relay_positions
+        model, input_ids, visual, relay_embeddings, relay_positions,
     )
     position_ids, _ = _vl_backbone(model).get_rope_index(
         input_ids, mm_token_type_ids, image_grid_thw=image_grid_thw,
@@ -589,7 +589,7 @@ def completion_log_probs(model, augmented_prompt: dict, completion_ids: torch.Te
         relay_positions = augmented_prompt["relay_positions"]
         if not prototype_memory.requires_grad:
             raise RuntimeError("Visual relay embeddings are detached before current-policy forward")
-    elif policy_kind == "adapter_only":
+    elif policy_kind in {"adapter_only", "encoder_relay"}:
         prototype_memory = None
         relay_positions = None
         visual_tensors = [*visual.pooler_output,

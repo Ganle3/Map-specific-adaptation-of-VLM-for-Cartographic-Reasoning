@@ -30,7 +30,7 @@ from utils import (build_adapter_only_prefill, clipped_language_grpo_loss,
                    completion_log_probs, decoder_hidden_size,
                    encode_global_image, encode_global_image_with_grad,
                    generate_from_relays, group_advantages,
-                   off_policy_sequence_keep)
+                   off_policy_sequence_keep, qwen_lm)
 from relay_module import RelayModule
 from distributed_utils import gather_objects, initialize, sum_gradients, sum_int
 from only_visual_relay.layout import build_prefill as build_only_visual_prefill
@@ -40,6 +40,8 @@ from Image_question_CoT_shared_relay.layout import RELAY_VISIBLE_SCOPES
 from Image_question_CoT_shared_relay.dynamic_decode import (
     RELAY_LAYER_MODES, cot_relay_completion_log_probs, generate_with_cot_relay,
 )
+from encoder_relay.policy import EncoderRelay
+from encoder_relay.layout import build_prefill as build_encoder_prefill
 
 
 _RECOMPUTE_INPUT_KEYS = ("input_ids", "attention_mask", "mm_token_type_ids", "image_grid_thw")
@@ -48,7 +50,15 @@ _RECOMPUTE_INPUT_KEYS = ("input_ids", "attention_mask", "mm_token_type_ids", "im
 def _build_scheme_prefill(model, tokenizer, source_inputs, global_features,
                           policy, policy_kind: str, *, with_grad: bool,
                           relay_layer_mode: str = "continuous",
-                          relay_visible_scope: str = "image_question"):
+                          relay_visible_scope: str = "image_question",
+                          question_text: str | None = None):
+    if policy_kind == "encoder_relay":
+        if isinstance(global_features, dict) and global_features.get("policy_kind") == "encoder_relay":
+            return global_features, None
+        if question_text is None:
+            raise ValueError("encoder_relay requires the exact question text")
+        return build_encoder_prefill(model, tokenizer, source_inputs, policy,
+                                     question_text, with_grad=with_grad)
     if policy_kind == "adapter_only":
         return build_adapter_only_prefill(source_inputs, global_features)
     builders = {
@@ -125,7 +135,7 @@ def generate_rollout(model, processor, policy, item, source_inputs, global_featu
     augmented, attention = _build_scheme_prefill(
         model, processor.tokenizer, source_inputs, global_features, policy,
         policy_kind, with_grad=False, relay_layer_mode=relay_layer_mode,
-        relay_visible_scope=relay_visible_scope,
+        relay_visible_scope=relay_visible_scope, question_text=item.question,
     )
     prefix_length = augmented["input_ids"].shape[1]
     with torch.no_grad():
@@ -183,10 +193,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--placement", required=True,
                         choices=("none", "after_vision_end", "shared_dual_placement",
-                                 "dynamic_cot_relay"))
+                                 "dynamic_cot_relay", "vision_encoder"))
     parser.add_argument("--policy-kind",
                         choices=("adapter_only", "only_visual", "image_question_shared",
-                                 "image_question_cot_shared"),
+                                 "image_question_cot_shared", "encoder_relay"),
                         required=True)
     parser.add_argument("--dataset", type=Path, required=True)
     parser.add_argument(
@@ -227,6 +237,8 @@ def main() -> None:
                         default="normal_0.02",
                         help="Initialization used only for a newly created relay bank.")
     parser.add_argument("--learning-rate", type=float, default=2e-3)
+    parser.add_argument("--projector-learning-rate", type=float, default=1e-4,
+                        help="Encoder-relay bridge learning rate; relay tokens keep --learning-rate.")
     parser.add_argument("--train-adapter", action="store_true",
                         help="Update LoRA tensors selected by --adapter-train-scope.")
     parser.add_argument(
@@ -284,7 +296,7 @@ def main() -> None:
         parser.error("Distributed jobs use the separate sharded evaluator; set eval-every-epochs=0")
     if args.off_policy_mask_threshold is not None and args.off_policy_mask_threshold <= 0:
         parser.error("off-policy-mask-threshold must be positive")
-    if args.learning_rate <= 0 or args.adapter_learning_rate <= 0:
+    if args.learning_rate <= 0 or args.projector_learning_rate <= 0 or args.adapter_learning_rate <= 0:
         parser.error("learning rates must be positive")
     if args.adapter_weight_decay < 0:
         parser.error("adapter-weight-decay must be non-negative")
@@ -295,7 +307,8 @@ def main() -> None:
     if args.min_gradient_rms < 0:
         parser.error("min-gradient-rms must be non-negative")
     if args.train_adapter and args.policy_kind not in {
-            "only_visual", "image_question_shared", "image_question_cot_shared"}:
+            "only_visual", "image_question_shared", "image_question_cot_shared",
+            "encoder_relay"}:
         if args.policy_kind != "adapter_only":
             parser.error("unsupported adapter-training policy")
     if args.policy_kind == "adapter_only" and not args.train_adapter:
@@ -331,6 +344,7 @@ def main() -> None:
         "only_visual": "after_vision_end",
         "image_question_shared": "shared_dual_placement",
         "image_question_cot_shared": "dynamic_cot_relay",
+        "encoder_relay": "vision_encoder",
     }[args.policy_kind]
     if args.placement != expected_placement:
         parser.error(f"{args.policy_kind} requires --placement {expected_placement}")
@@ -399,6 +413,10 @@ def main() -> None:
     hidden_size = decoder_hidden_size(model)
     if args.policy_kind == "adapter_only":
         policy = None
+    elif args.policy_kind == "encoder_relay":
+        visual_width = int(qwen_lm(model).model.visual.config.hidden_size)
+        policy = EncoderRelay(hidden_size, visual_width,
+                              num_relays=args.num_relay_tokens).to(device)
     else:
         policy = RelayModule(
             hidden_size, num_relays=args.num_relay_tokens,
@@ -406,9 +424,13 @@ def main() -> None:
         ).to(device)
     optimizer_groups = []
     if policy is not None:
-        optimizer_groups.append({"params": policy.trainable_parameters(),
+        optimizer_groups.append({"params": [policy.prototypes],
                                  "lr": args.learning_rate, "weight_decay": 0.0,
                                  "group_name": "relay"})
+        if args.policy_kind == "encoder_relay":
+            optimizer_groups.append({"params": [policy.projector.weight],
+                                     "lr": args.projector_learning_rate, "weight_decay": 0.0,
+                                     "group_name": "projector"})
     if adapter_parameters:
         optimizer_groups.append({
             "params": adapter_parameters,
@@ -418,15 +440,17 @@ def main() -> None:
         })
     optimizer = torch.optim.AdamW(optimizer_groups, weight_decay=0.0)
     optimized = [parameter for group in optimizer.param_groups for parameter in group["params"]]
-    if policy is not None and not args.train_adapter:
+    if policy is not None and not args.train_adapter and args.policy_kind != "encoder_relay":
         assert len(optimized) == 1 and optimized[0] is policy.prototypes
     registered = {id(parameter) for parameter in optimized}
     missing_adapter = [name for name, parameter in zip(adapter_parameter_names, adapter_parameters)
                        if id(parameter) not in registered]
     missing_relay = policy is not None and id(policy.prototypes) not in registered
-    if missing_adapter or missing_relay:
+    missing_projector = (args.policy_kind == "encoder_relay"
+                         and id(policy.projector.weight) not in registered)
+    if missing_adapter or missing_relay or missing_projector:
         raise RuntimeError(
-            f"Optimizer membership failure: relay={not missing_relay}, "
+            f"Optimizer membership failure: relay={not missing_relay}, projector={not missing_projector}, "
             f"missing_adapter={missing_adapter[:10]}"
         )
     trainable_parameter_count = sum(parameter.numel() for parameter in optimized)
@@ -502,6 +526,8 @@ def main() -> None:
         }
         float_metadata = {
             "learning_rate": args.learning_rate,
+            **({"projector_learning_rate": args.projector_learning_rate}
+               if args.policy_kind == "encoder_relay" else {}),
             "adapter_learning_rate": args.adapter_learning_rate,
             "adapter_weight_decay": args.adapter_weight_decay,
             "decay_final_factor": args.decay_final_factor,
@@ -603,12 +629,14 @@ def main() -> None:
                 processor, [image], build_cartographic_prompt(item.question), device, args.max_pixels
             )
             with torch.inference_mode():
-                global_features = encode_global_image(model, source_inputs)
+                global_features = (None if args.policy_kind == "encoder_relay"
+                                   else encode_global_image(model, source_inputs))
                 augmented, _ = _build_scheme_prefill(
                     model, processor.tokenizer, source_inputs, global_features,
                     policy, args.policy_kind, with_grad=False,
                     relay_layer_mode=args.relay_layer_mode,
                     relay_visible_scope=args.relay_visible_scope,
+                    question_text=item.question,
                 )
                 prefix_length = augmented["input_ids"].shape[1]
                 generated = _generate_scheme(
@@ -713,6 +741,8 @@ def main() -> None:
             "adapter_learning_rate": args.adapter_learning_rate,
             "adapter_weight_decay": args.adapter_weight_decay,
             "learning_rate": args.learning_rate,
+            "projector_learning_rate": (args.projector_learning_rate
+                                        if args.policy_kind == "encoder_relay" else None),
             "lr_scheduler_type": args.lr_scheduler_type,
             "decay_start_step": args.decay_start_step,
             "decay_final_factor": args.decay_final_factor,
@@ -878,7 +908,15 @@ def main() -> None:
                     source_inputs = _content_inputs(
                         processor, [image], build_cartographic_prompt(item.question), device, args.max_pixels
                     )
-                    global_features = encode_global_image(model, source_inputs)
+                    if args.policy_kind == "encoder_relay":
+                        with torch.no_grad():
+                            global_features, _ = _build_scheme_prefill(
+                                model, processor.tokenizer, source_inputs, None,
+                                policy, args.policy_kind, with_grad=False,
+                                question_text=item.question,
+                            )
+                    else:
+                        global_features = encode_global_image(model, source_inputs)
                     group = []
                     log_rollout_progress = os.environ.get("GRPO_LOG_ROLLOUT_PROGRESS") == "1"
                     for rollout_id in range(args.group_size):
@@ -913,7 +951,8 @@ def main() -> None:
                     cached_source_inputs = _cache_recompute_inputs(
                         source_inputs, include_pixels=args.train_adapter,
                     )
-                    cached_global_features = _move_visual_features(global_features, "cpu")
+                    cached_global_features = (None if args.policy_kind == "encoder_relay"
+                                              else _move_visual_features(global_features, "cpu"))
                     cached_question_tokens = None
                     prepared_groups.append((dataset_index, item, cached_source_inputs,
                                             cached_global_features, cached_question_tokens,
@@ -982,12 +1021,12 @@ def main() -> None:
                     optimizer.zero_grad(set_to_none=True)
                     losses, ratio_drifts, sequence_kls = [], [], []
                     active = masked_off_policy = zero_advantage = truncated_without_eos = 0
-                    for _, _, cached_source_inputs, cached_global_features, cached_question_tokens, group, advantages in prepared_groups:
+                    for _, item, cached_source_inputs, cached_global_features, cached_question_tokens, group, advantages in prepared_groups:
                         # Only one question's frozen visual cache is resident on
                         # the GPU while its trajectories are recomputed.
                         source_inputs = _move_recompute_inputs(cached_source_inputs, device)
-                        global_features = (None if args.train_adapter else
-                                           _move_visual_features(cached_global_features, device))
+                        global_features = (None if args.policy_kind == "encoder_relay" or args.train_adapter
+                                           else _move_visual_features(cached_global_features, device))
                         question_tokens = (None if cached_question_tokens is None else
                                            cached_question_tokens.to(device, non_blocking=True))
                         if torch.cuda.is_available():
@@ -1007,7 +1046,7 @@ def main() -> None:
                             # no_grad and older Euler torch/PEFT combinations
                             # have differed in their restoration of grad mode.
                             with torch.enable_grad():
-                                if args.train_adapter:
+                                if args.train_adapter and args.policy_kind != "encoder_relay":
                                     # The loaded adapter spans ViT, merger/deepstack merger,
                                     # and language modules. Detached rollout features are
                                     # valid for sampling, but current-policy recomputation
@@ -1021,6 +1060,7 @@ def main() -> None:
                                     with_grad=True,
                                     relay_layer_mode=args.relay_layer_mode,
                                     relay_visible_scope=args.relay_visible_scope,
+                                    question_text=item.question,
                                 )
                                 current = _current_log_probs(
                                     model, augmented, row["completion_ids"]
@@ -1101,6 +1141,9 @@ def main() -> None:
                     relay_named_parameters = ([] if policy is None else
                                               [("relay.prototypes", policy.prototypes)])
                     relay_gradient_stats = named_gradient_stats(relay_named_parameters)
+                    projector_named_parameters = ([] if args.policy_kind != "encoder_relay" else
+                                                  [("relay.projector.weight", policy.projector.weight)])
+                    projector_gradient_stats = named_gradient_stats(projector_named_parameters)
                     adapter_named_parameters = list(zip(adapter_parameter_names,
                                                         adapter_parameters))
                     adapter_gradient_stats = named_gradient_stats(adapter_named_parameters)
@@ -1118,7 +1161,8 @@ def main() -> None:
                         if ".language_model." in name
                     ])
                     all_gradient_stats = named_gradient_stats([
-                        *relay_named_parameters, *adapter_named_parameters
+                        *relay_named_parameters, *projector_named_parameters,
+                        *adapter_named_parameters
                     ])
                     gradient_norm = relay_gradient_stats["norm"]
                     adapter_gradient_norm = adapter_gradient_stats["norm"]
@@ -1179,6 +1223,9 @@ def main() -> None:
                         if (policy is not None
                                 and relay_gradient_stats["rms"] <= args.min_gradient_rms):
                             vanished["relay"] = relay_gradient_stats["rms"]
+                        if (args.policy_kind == "encoder_relay" and
+                                projector_gradient_stats["rms"] <= args.min_gradient_rms):
+                            vanished["projector"] = projector_gradient_stats["rms"]
                         if vanished:
                             raise RuntimeError(
                                 f"Numerically vanished gradient groups (threshold="
@@ -1194,7 +1241,8 @@ def main() -> None:
                             optimized, args.max_grad_norm, error_if_nonfinite=True,
                         )
                     post_clip_gradient_stats = named_gradient_stats([
-                        *relay_named_parameters, *adapter_named_parameters
+                        *relay_named_parameters, *projector_named_parameters,
+                        *adapter_named_parameters
                     ])
                     policy_gradient_norm = math.sqrt(sum(
                         float(parameter.grad.float().norm()) ** 2
@@ -1213,10 +1261,14 @@ def main() -> None:
                             0.0 if policy is None else gradient_rms(policy.prototypes)
                         ),
                     }
+                    if args.policy_kind == "encoder_relay":
+                        relay_gradient_metrics["train/grad_rms_projector"] = gradient_rms(
+                            policy.projector.weight)
                     before = (None if policy is None else policy.prototypes.detach().clone())
                     group_lrs = {group.get("group_name", f"group_{index}"): float(group["lr"])
                                  for index, group in enumerate(optimizer.param_groups)}
                     lr_used = group_lrs.get("relay", 0.0)
+                    projector_lr_used = group_lrs.get("projector", 0.0)
                     adapter_lr_used = group_lrs.get("adapter", 0.0)
                     gradient_payload = {
                         "generation_batch": generation_batch,
@@ -1224,6 +1276,7 @@ def main() -> None:
                         "policy_update": policy_update,
                         "all_finite": all_gradient_stats["finite"],
                         "relay": relay_gradient_stats,
+                        "projector": projector_gradient_stats,
                         "adapter_all": adapter_gradient_stats,
                         "visual_blocks": visual_block_gradient_stats,
                         "merger_and_deepstack": merger_gradient_stats,
@@ -1232,6 +1285,7 @@ def main() -> None:
                         "post_clip_global_norm": post_clip_gradient_stats["norm"],
                         "clip_threshold": args.max_grad_norm,
                         "relay_lr": lr_used,
+                        "projector_lr": projector_lr_used,
                         "adapter_lr": adapter_lr_used,
                     }
                     if rank == 0:
@@ -1291,6 +1345,8 @@ def main() -> None:
                         "train/prototype_gradient_norm": gradient_norm,
                         "train/prototype_gradient_rms": relay_gradient_stats["rms"],
                         "train/prototype_gradient_max_abs": relay_gradient_stats["max_abs"],
+                        "train/projector_gradient_rms": projector_gradient_stats["rms"],
+                        "train/projector_gradient_norm": projector_gradient_stats["norm"],
                         "train/adapter_gradient_norm": adapter_gradient_norm,
                         "train/adapter_gradient_rms": adapter_gradient_stats["rms"],
                         "train/adapter_gradient_max_abs": adapter_gradient_stats["max_abs"],
@@ -1330,6 +1386,7 @@ def main() -> None:
                         )),
                         "train/prototype_update_norm": update_norm,
                         "train/learning_rate": (adapter_lr_used if policy is None else lr_used),
+                        "train/projector_learning_rate": projector_lr_used,
                         "train/adapter_learning_rate": adapter_lr_used,
                         "train/mean_abs_ratio_drift": sum(ratio_drifts) / len(ratio_drifts) if ratio_drifts else 0.0,
                         "train/policy_update_in_generation": policy_update,
