@@ -1,0 +1,169 @@
+# Evaluation protocol
+
+This is the single protocol document for checkpoint evaluation and GRPO reward
+in this repository. An *accuracy* is the mean of binary per-question decisions;
+continuous rewards and supplementary F1/RWP are never substituted for it.
+Keep the gold split, prompt, generation settings, checkpoint identity, judge
+model, and this protocol version fixed when comparing checkpoints.
+
+## Responsibilities
+
+| Location | Responsibility |
+| --- | --- |
+| `scoring/mapwise.py`, `scoring/mapverse.py` | Dataset-specific **online GRPO** reward routing, each supporting `binary` and `continuous`. |
+| `scoring/common.py` | Pure shared reward primitives. |
+| `scoring/mapwise_exact.py`, `scoring/mapverse_exact.py`, `scoring/mapwise_benchmark.py` | Strict and historical MapWise parsing rules, now owned by `scoring/`; old entry points are temporary compatibility files. |
+| `checkpoint_eval/infer.py` | Load one checkpoint via a backend, generate predictions, record output-token count and generation seconds. Supports `--start-index`, `--limit` and validated `--resume`; no scoring. |
+| `checkpoint_eval/loaders/` | `vlm.py` owns Qwen/Gemma loading and generation primitives; `adapter_only.py` is the thin PEFT backend. `ministral3.py` uses Mistral's native multimodal tokenizer. `relay.py` selects the trained Qwen relay placement from checkpoint metadata and reuses the training architecture; select it with `--backend-module checkpoint_eval.loaders.relay`. `e2.py` preserves the historical E2 loading variant. |
+| `checkpoint_eval/evaluate.py` | Score stored predictions without loading the VLM. |
+| `checkpoint_eval/evaluators/` | Four dataset-specific **offline** accuracy rules. FRIEDA's direction/distance logic and `orientation.pkl` live here; VISQAM rules are local, with gold parsing under `datasets/`. |
+| `checkpoint_eval/report.py` | Uniform overall/by-type accuracy and efficiency summaries. |
+| `GRPO_ablation/` | Historical jobs, ablations, plots and diagnostics; not the canonical offline protocol. |
+
+`Training_scripts/reward_functions/answer_type_rewards.py` and
+`scoring/answer_type_rewards.py` remain compatibility dispatchers so existing
+GRPO jobs keep working. They call the dataset-specific `scoring` modules.
+FRIEDA and VISQAM have no new GRPO reward entry point.
+
+## Dataset rules
+
+| Dataset | Gold field and grouping | Offline correctness | Supplementary metric |
+| --- | --- | --- | --- |
+| MapWise | `ground_truth_type`; `template_no=43` is **Rank** even if tagged List; Range also needs `c_or_d` | Strict 0/1 from the MapWise parser for Binary, Count, Range and Single; exact entity-set equality for List; exact ordered-group equality for Rank | List entity F1; Rank RWP and entity F1. |
+| MapVerse | `answer_type` | Strict 0/1 for Boolean, Counting, Single Entity, Listing and Ranking. Boolean can contain categorical answers, not only Yes/No. | Listing set F1; Ranking RWP. |
+| FRIEDA | `answer_type` (`textual`, `distance`, `cardinal`) | Text: deterministic normalization, then semantic judge if needed. Distance: unit-aware relative error ≤20%. Cardinal: gold or adjacent direction accepted. | Distance absolute percentage error where parseable. |
+| VISQAM | `structural` and `semantic` (no answer-type tag) | Yes/No `verify`: deterministic leading Yes/No. Other QA: normalized exact, then semantic judge. Empty gold and unresolved question templates are excluded. | Accuracy also summarized by `structural` and `semantic`; no GRPO reward. |
+
+The older `Datasets/Subset_MapVerse/MapVerse_non_choropleth_test_2000.json`
+contains 49 Reasoning rows. Both inference and scoring reject such rows by
+default; pass the same explicit `--exclude-reasoning` flag to both commands.
+The newer `Datasets/Subset_MapVerse/Train_Test/MapVerse_test_2000.json` is a
+different curated split: all 2,000 rows are non-Reasoning, so it needs no
+exclusion flag. Do not conflate the two gold files in a comparison.
+
+The MapWise train sample contains one `template_no=43` row whose question is
+explicitly Yes/No and whose gold is `Yes`, despite its List tag. The offline
+reader marks this as `template_43_binary_source_error` and scores it as Binary
+without editing the source JSON. All other template-43 rows remain Rank.
+
+All scored questions, including missing predictions, remain in the accuracy
+denominator. The report has `overall` and `by_answer_type` (VISQAM uses
+`structural` as the answer-type grouping), each with `total`, `correct`,
+`accuracy`, and applicable supplementary metric means. The overall accuracy is
+always one strict binary decision per gold QA. For MapVerse, Reasoning is **not**
+part of this protocol: the reader fails loudly if such a row remains in the
+specified train/test split. This does not modify the source data files.
+MapVerse Listing is interpreted as a set of comma/semicolon-separated items;
+unparseable or semantically phrased lists need a curated rule before being
+included in a publication-quality comparison. The current deterministic rule
+does not silently invoke an LLM judge for them.
+
+Online GRPO `binary` reward equals strict 0/1. `continuous` reward retains
+partial-credit rules (MapWise count ratio, continuous-range IoU, List F1,
+Rank RWP×entity F1; MapVerse count distance, token F1, List F1 and Rank RWP).
+Those are **training rewards**, not offline accuracy. Existing historical
+FRIEDA training code is outside this new GRPO reward scope.
+
+## Prediction and efficiency contract
+
+The stable IDs are MapWise `source_index`, MapVerse `source_row`, FRIEDA
+`question_ref`, and VISQAM `<image_id>:<zero-based qa_index>`. When the first
+two source IDs are absent, the gold-file row index is used; the chosen gold
+file and order must then be preserved. Duplicate IDs fail validation.
+
+`infer.py` writes one JSONL record per gold question with `sample_id`,
+`raw_response`, `final_answer`, `generated_tokens`, `inference_seconds`,
+model/checkpoint identity, and generation settings. The token count is **output
+tokens only**, including any generated reasoning and end token, not prompt or
+vision tokens. The generation timer starts before image/prompt preparation and
+ends after decoding; it does not include model load, judge load or judging.
+`final_answer` is saved only when the response contains an explicit
+`Final answer:` marker. This permits a reproducible efficiency filter.
+
+Mean inference seconds and mean generated tokens use the **same subset**:
+nonempty raw response; nonempty explicit final answer; final answer differs
+from raw response; both measurements are finite and nonnegative. Missing or
+malformed final answers remain in accuracy but are excluded from both means;
+the report records exclusion reasons and counts. This matches the existing
+FRIEDA outlier policy. Judge seconds are reported separately, only for items
+that actually invoke the judge. No-judge smoke runs must not be presented as
+final FRIEDA/VISQAM benchmark results.
+
+For FRIEDA/VISQAM the current default judge is
+`mistralai/Ministral-8B-Instruct-2410` in 4-bit, matching existing local runs.
+This is **not** the Mistral Small 3.1 checkpoint named in the FRIEDA paper;
+record the actual judge model in every reported result.
+
+## Commands
+
+```powershell
+python Evaluation_scripts/checkpoint_eval/infer.py `
+  --dataset mapwise --gold path/to/gold.json `
+  --image-root path/to/MapWise_root `
+  --model MODEL_ID --checkpoint path/to/adapter `
+  --output path/to/predictions.jsonl
+
+python Evaluation_scripts/checkpoint_eval/evaluate.py `
+  --dataset mapwise --gold path/to/gold.json `
+  --predictions path/to/predictions.jsonl `
+  --output path/to/evaluation.json
+```
+
+Use the same `--gold` file for inference and scoring. For VISQAM,
+`--image-root` is the directory containing `images/`; for FRIEDA it is the
+root relative to `image_urls`; for MapVerse it is the directory containing
+`image_name` files. `--backend-module` selects a learnable-token backend
+implementing the same `Backend(...).generate(image_paths, prompt,
+max_new_tokens)` contract as `loaders/adapter_only.py`. The built-in relay
+backend supports the four `GRPO_relay` policy kinds, but requires a GPU
+regression before its numbers replace existing relay evaluations. Historical one-based
+`dataset_index` records are accepted only if their stored question exactly
+matches the corresponding gold-file question; score one checkpoint step per
+prediction file.
+
+The historical `run_frieda.py`, `run_mapwise.py`, and `GRPO_ablation` scripts
+remain temporarily for GPU regression and old Euler jobs. The new scoring and
+adapter-only paths no longer import them. Do not mix their outputs with the
+new protocol without confirming prompt, extraction, and denominator. The
+standalone `test_sample.py` is superseded by `infer.py --limit 1` plus
+`evaluate.py --limit 1`.
+
+## Original-model baseline matrix on Euler
+
+`checkpoint_eval/jobs/original_models_three_datasets.sbatch` runs a 12-task
+Slurm array: four original models by three gold files. It uses BF16 on one
+A100 per task, no adapter, greedy generation, and a 10,000-token output
+budget for Qwen3-VL-8B-Thinking and Ministral-3-8B-Reasoning-2512.
+Qwen3-VL-8B-Instruct and Gemma-4-E4B-it use 2,048 tokens; Gemma thinking is
+disabled. Each task writes `predictions.jsonl` and `report.json` under one
+model/dataset directory. The report contains strict accuracy by answer type,
+mean inference seconds, mean generated tokens, and separate FRIEDA judge time.
+The inference job uses `--fail-on-error` so incompatible model APIs cannot
+silently become a batch of zero-score predictions. Failed tasks are resumable
+by array index. To smoke-test all combinations before the full run, submit
+`sbatch --array=0-11%2 --export=ALL,EVAL_LIMIT=2
+Evaluation_scripts/checkpoint_eval/jobs/original_models_three_datasets.sbatch`;
+smoke outputs go under `smoke_2/` so they cannot be mixed with full results.
+
+Qwen IDs must be present in Euler's offline HF cache, or the
+`QWEN_THINKING`/`QWEN_INSTRUCT` environment variables must point to complete
+local weight directories. The default Ministral and Gemma paths match earlier
+Euler jobs and may also be overridden. For Ministral the container needs
+Transformers 5 and `mistral-common>=1.8.6` with image support; Gemma 4 needs
+a Transformers build exporting `AutoModelForMultimodalLM`. The FRIEDA judge
+defaults to Euler's local Ministral-8B-Instruct-2410.
+
+## Legacy `GRPO_ablation` audit
+
+| Files | Decision | Reason |
+| --- | --- | --- |
+| `mapwise_evaluation_exact.py`, `mapverse_evaluation_exact.py` | Implementation moved to `scoring/`; old paths are thin compatibility shims. | Historical Euler jobs still execute these names. |
+| `inference_mapwise_trl.py`, `inference_mapwise_trl_e2.py` | Core loading/generation and E2 variant moved to `checkpoint_eval/loaders/`. | Keep until a GPU regression; old Euler jobs and one superseded single-QA diagnostic still use their CLIs. |
+| `evaluate_mapverse_predictions.py`, `mapverse_rollout_diagnostic.py`, `run_mapverse_diagnosis.py` | Keep as historical diagnostics, not canonical evaluator. | The old MapVerse exact scorer covers only Boolean, Counting and Single Entity. |
+| `prepare_mapverse_full_screening.py`, `merge_mapverse_screening.py` | Archive candidates after checking manually launched jobs. | No current external code references were found, but absence of imports does not prove they were never used. |
+| `analyze_*`, `compare_*`, `plot_*`, `summarize_*` | Retain as analysis/report scripts. | They do not define the canonical scoring rule; some are referenced by existing jobs. |
+
+No historical script or result was deleted in this migration. After the new
+inference path has been tested on each checkpoint family, obsolete wrappers can
+be retired in a separate cleanup; old Euler jobs must then be replaced or
+deliberately archived as non-runnable records.
