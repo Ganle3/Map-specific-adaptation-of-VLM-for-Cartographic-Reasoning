@@ -11,10 +11,10 @@ from PIL import Image
 
 
 ROOT = Path(__file__).resolve().parents[2]
-INFERENCE_DIR = ROOT / "Evaluation_scripts" / "GRPO_ablation"
+INFERENCE_DIR = ROOT / "Evaluation_scripts"
 if str(INFERENCE_DIR) not in sys.path:
     sys.path.insert(0, str(INFERENCE_DIR))
-import inference_mapwise_trl as inference  # noqa: E402
+from checkpoint_eval.loaders import vlm as inference  # noqa: E402
 
 
 def load_questions(path: str | Path, cache_path: str | Path | None = None,

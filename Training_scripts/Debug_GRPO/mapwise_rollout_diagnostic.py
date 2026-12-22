@@ -6,7 +6,7 @@ MapWise GRPO rollout feasibility diagnostic.
 This script does NOT train. It samples multiple stochastic rollouts per
 question and diagnoses whether groups are all-correct, mixed-correctness, or
 all-wrong. Correctness is defined by strict_exact_match from the user's
-mapwise_evaluation.py, so Single recall and continuous-Range overlap do not
+scoring/mapwise_benchmark.py, so Single recall and continuous-Range overlap do not
 count as correct for this GRPO feasibility check.
 
 Default diagnostic:
@@ -69,15 +69,12 @@ DEFAULT_SUMMARY_JSON = DEFAULT_OUTPUT_DIR / "mapwise_grpo_summary.json"
 
 
 def load_evaluation_module(evaluation_script: Optional[Path]):
-    """Load the user's mapwise_evaluation.py and require evaluate_sample()."""
+    """Load the canonical MapWise parser or an explicit compatible scorer."""
     if evaluation_script is None:
-        try:
-            import mapwise_evaluation as module
-        except Exception as error:
-            raise ImportError(
-                "Could not import mapwise_evaluation.py. Put this script beside "
-                "mapwise_evaluation.py or provide --evaluation-script."
-            ) from error
+        evaluation_root = Path(__file__).resolve().parents[2] / "Evaluation_scripts"
+        if str(evaluation_root) not in sys.path:
+            sys.path.insert(0, str(evaluation_root))
+        from scoring import mapwise_benchmark as module
     else:
         evaluation_script = evaluation_script.expanduser().resolve()
         if not evaluation_script.is_file():
@@ -839,7 +836,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--adapter-path", type=Path, default=None,
                         help="Optional PEFT/LoRA adapter; omit for baseline.")
     parser.add_argument("--evaluation-script", type=Path, default=None,
-                        help="Optional path to mapwise_evaluation.py.")
+                        help="Optional path to a compatible scorer; defaults to scoring/mapwise_benchmark.py.")
     parser.add_argument("--qa-json", type=Path, default=DEFAULT_QA_JSON)
     parser.add_argument("--image-root", type=Path, default=DEFAULT_IMAGE_ROOT)
     parser.add_argument("--rollout-json", type=Path, default=DEFAULT_ROLLOUT_JSON)

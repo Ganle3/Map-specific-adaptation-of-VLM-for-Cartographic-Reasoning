@@ -31,10 +31,10 @@ def main():
     parser.add_argument('--output-dir', type=Path, required=True)
     args, remaining = parser.parse_known_args()
     repo = Path(__file__).resolve().parents[2]
-    sys.path.insert(0, str(repo / 'Evaluation_scripts/GRPO_ablation'))
+    sys.path.insert(0, str(repo / 'Evaluation_scripts'))
     import torch
     from peft import prepare_model_for_kbit_training
-    import inference_mapwise_trl as inference
+    from checkpoint_eval.loaders import vlm as inference
     import evaluate_single_qa_sampling_extended as sampling
 
     original_load = inference.load_model_and_processor

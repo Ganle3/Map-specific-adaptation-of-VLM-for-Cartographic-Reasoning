@@ -145,10 +145,8 @@ DEFAULT_IMAGE_ROOT = Path(
     r"\Datasets\mapwise-dataset"
 )
 
-DEFAULT_EVALUATION_SCRIPT = Path(
-    r"C:\Users\junyhuang\Thesis\VLM_adaptation"
-    r"\Evaluation_scripts"
-    r"\mapwise_evaluation.py"
+DEFAULT_EVALUATION_SCRIPT = (
+    Path(__file__).resolve().parents[2] / "Evaluation_scripts" / "scoring" / "mapwise_benchmark.py"
 )
 
 DEFAULT_OUTPUT_DIR = Path(

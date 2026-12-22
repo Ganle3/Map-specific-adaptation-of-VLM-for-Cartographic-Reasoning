@@ -5,6 +5,11 @@ adapting vision-language models (VLMs) to cartographic reasoning tasks.
 The current experiments focus on Qwen3-VL-8B-Thinking,
 parameter-efficient adaptation with LoRA, and GRPO training on MapWise.
 
+The evaluation commands and paths later in this README describe historical
+experiments. For the current four-dataset checkpoint protocol, use
+[`Evaluation_scripts/evaluation_protocol.md`](Evaluation_scripts/evaluation_protocol.md);
+legacy entry points are retained only until GPU regression and cleanup.
+
 ## Project Structure
 
 ```text

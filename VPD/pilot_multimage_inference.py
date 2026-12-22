@@ -15,8 +15,8 @@ from PIL import Image
 
 VPD_DIR = Path(__file__).resolve().parent
 VLM_DIR = VPD_DIR.parent
-sys.path.insert(0, str(VLM_DIR / "Evaluation_scripts" / "GRPO_ablation"))
-import inference_mapwise_trl as inference  # noqa: E402
+sys.path.insert(0, str(VLM_DIR / "Evaluation_scripts"))
+from checkpoint_eval.loaders import vlm as inference  # noqa: E402
 
 DEFAULT_ADAPTER = VLM_DIR / "Training_outputs" / (
     "MapVerse_scaling1500_GRPO_from_MapWise3000_tokens500"

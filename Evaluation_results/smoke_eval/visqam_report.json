@@ -1,0 +1,198 @@
+{
+  "metadata": {
+    "dataset": "visqam",
+    "gold_path": "C:\\Users\\junyhuang\\Thesis\\VISQAM\\visqam\\annotations.json",
+    "prediction_path": "C:\\Users\\junyhuang\\Thesis\\VLM_adaptation\\Evaluation_results\\smoke_eval\\visqam.jsonl",
+    "gold_sha256": "3181897fe2d734fc5139c1eb96460d6b32f115fdbd3ac605b6c511c968699007",
+    "predictions_sha256": "fa13d5dfd35b44ff88c524f851f0f2bbe315e66d407a10898759d6b06a63285e",
+    "prediction_count": 2,
+    "start_index": 0,
+    "limit": 2,
+    "exclude_reasoning": false,
+    "unmatched_predictions": 0,
+    "run": {
+      "model": "Qwen/Qwen3-VL-8B-Thinking",
+      "backend_module": "checkpoint_eval.loaders.adapter_only",
+      "load_in_4bit": "True",
+      "max_new_tokens": "2048",
+      "thinking_mode": "auto",
+      "exclude_reasoning": "False"
+    },
+    "judge_model": "mistralai/Ministral-8B-Instruct-2410",
+    "judge_enabled": true
+  },
+  "summary": {
+    "overall": {
+      "total": 2,
+      "correct": 1,
+      "accuracy": 0.5,
+      "efficiency": {
+        "included": 2,
+        "excluded": 0,
+        "mean_inference_seconds": 29.749050949991215,
+        "mean_generated_tokens": 249.5
+      },
+      "judge": {
+        "judged": 2,
+        "errors": 0,
+        "mean_judge_seconds": 0.5458000000216998,
+        "total_judge_seconds": 1.0916000000433996
+      }
+    },
+    "by_answer_type": {
+      "logical": {
+        "total": 1,
+        "correct": 1,
+        "accuracy": 1.0,
+        "efficiency": {
+          "included": 1,
+          "excluded": 0,
+          "mean_inference_seconds": 28.36675169999944,
+          "mean_generated_tokens": 243.0
+        },
+        "judge": {
+          "judged": 1,
+          "errors": 0,
+          "mean_judge_seconds": 0.18017530004726723,
+          "total_judge_seconds": 0.18017530004726723
+        }
+      },
+      "query": {
+        "total": 1,
+        "correct": 0,
+        "accuracy": 0.0,
+        "efficiency": {
+          "included": 1,
+          "excluded": 0,
+          "mean_inference_seconds": 31.13135019998299,
+          "mean_generated_tokens": 256.0
+        },
+        "judge": {
+          "judged": 1,
+          "errors": 0,
+          "mean_judge_seconds": 0.9114246999961324,
+          "total_judge_seconds": 0.9114246999961324
+        }
+      }
+    },
+    "efficiency_exclusions": {},
+    "skipped_gold": {
+      "empty_gold_answer": 10
+    },
+    "missing_predictions": 0,
+    "by_structural": {
+      "logical": {
+        "total": 1,
+        "correct": 1,
+        "accuracy": 1.0,
+        "efficiency": {
+          "included": 1,
+          "excluded": 0,
+          "mean_inference_seconds": 28.36675169999944,
+          "mean_generated_tokens": 243.0
+        },
+        "judge": {
+          "judged": 1,
+          "errors": 0,
+          "mean_judge_seconds": 0.18017530004726723,
+          "total_judge_seconds": 0.18017530004726723
+        }
+      },
+      "query": {
+        "total": 1,
+        "correct": 0,
+        "accuracy": 0.0,
+        "efficiency": {
+          "included": 1,
+          "excluded": 0,
+          "mean_inference_seconds": 31.13135019998299,
+          "mean_generated_tokens": 256.0
+        },
+        "judge": {
+          "judged": 1,
+          "errors": 0,
+          "mean_judge_seconds": 0.9114246999961324,
+          "total_judge_seconds": 0.9114246999961324
+        }
+      }
+    },
+    "by_semantic": {
+      "attribute": {
+        "total": 1,
+        "correct": 0,
+        "accuracy": 0.0,
+        "efficiency": {
+          "included": 1,
+          "excluded": 0,
+          "mean_inference_seconds": 31.13135019998299,
+          "mean_generated_tokens": 256.0
+        },
+        "judge": {
+          "judged": 1,
+          "errors": 0,
+          "mean_judge_seconds": 0.9114246999961324,
+          "total_judge_seconds": 0.9114246999961324
+        }
+      },
+      "object": {
+        "total": 1,
+        "correct": 1,
+        "accuracy": 1.0,
+        "efficiency": {
+          "included": 1,
+          "excluded": 0,
+          "mean_inference_seconds": 28.36675169999944,
+          "mean_generated_tokens": 243.0
+        },
+        "judge": {
+          "judged": 1,
+          "errors": 0,
+          "mean_judge_seconds": 0.18017530004726723,
+          "total_judge_seconds": 0.18017530004726723
+        }
+      }
+    }
+  },
+  "details": [
+    {
+      "sample_id": "1:0",
+      "dataset_index": null,
+      "question": "Where is the area with highest continuous urban fabric?",
+      "gold_answer": "Central Tirana, around the city center (middle of the map).",
+      "answer_type": "query",
+      "structural": "query",
+      "semantic": "attribute",
+      "ability_level": null,
+      "raw_response": "So, let's look at the map. The question is about the area with the highest continuous urban fabric. First, I need to check the legend. The legend has a section for \"Artificial Areas\" and under that, there's \"11100: Continuous urban fabric (S.L. > 80%)\". So we need to find the region with the darkest red or the color corresponding to continuous urban fabric (S.L. >80%).\n\nLooking at the map, the central part, especially around Tirana (since the map is for Tirana, AL001L1 - Tirana), there's a dense red area. The map's title says \"Urban Atlas 2018 AL001L1 - Tirana\", so the main city area. The continuous urban fabric is the highest density, so the most concentrated red area. In the map, the central part where Tirana is located would have the highest continuous urban fabric. Let me confirm the legend: 11100 is continuous urban fabric (S.L. >80%). So the area with the darkest red (or the color for that class) is the city center of Tirana.\n</think>\n\nFinal answer: Tirana city center",
+      "final_answer": "Tirana city center",
+      "generated_tokens": 256,
+      "inference_seconds": 31.13135019998299,
+      "prediction_missing": false,
+      "correct": 0,
+      "evaluated_answer": "Tirana city center",
+      "judge_seconds": 0.9114246999961324,
+      "evaluator": "llm_judge",
+      "efficiency_exclusion_reason": null
+    },
+    {
+      "sample_id": "1:1",
+      "dataset_index": null,
+      "question": "Where is the North on this map?",
+      "gold_answer": "At the top of the map.",
+      "answer_type": "logical",
+      "structural": "logical",
+      "semantic": "object",
+      "ability_level": null,
+      "raw_response": "Got it, let's figure out where North is on the map. First, I need to recall that maps typically have a north direction, but sometimes it's indicated by a compass rose or by the orientation. Wait, the map here is of Tirana, Albania. Let's look at the map's layout. The Adriatic Sea is on the left side (west), so the map's orientation: usually, maps are oriented with north at the top. But let's check the map's elements. The main map shows the country of Albania, with Tirana as the capital. The inset map on the top right shows Europe, and Albania is in the southeast part of the inset. In standard map orientation, north is at the top. Let's see the main map: the top of the map (the upper edge) would be north. Let's check the labels. The map has \"Urban Atlas 2018\" at the bottom, so the top of the map is north. Also, in the legend, the direction isn't marked, but standard cartographic practice is north at the top. So the top of the map is North.\n</think>\n\nFinal answer: Top of the map",
+      "final_answer": "Top of the map",
+      "generated_tokens": 243,
+      "inference_seconds": 28.36675169999944,
+      "prediction_missing": false,
+      "correct": 1,
+      "evaluated_answer": "Top of the map",
+      "judge_seconds": 0.18017530004726723,
+      "evaluator": "llm_judge",
+      "efficiency_exclusion_reason": null
+    }
+  ]
+}

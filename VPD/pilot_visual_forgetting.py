@@ -228,8 +228,8 @@ def main():
             raise FileNotFoundError(path)
     outdir = args.output_dir.expanduser().resolve()
     outdir.mkdir(parents=True, exist_ok=True)
-    sys.path.insert(0, str(VLM_DIR / "Evaluation_scripts" / "GRPO_ablation"))
-    import inference_mapwise_trl as inference
+    sys.path.insert(0, str(VLM_DIR / "Evaluation_scripts"))
+    from checkpoint_eval.loaders import vlm as inference
     import torch
     import transformers
     from PIL import Image

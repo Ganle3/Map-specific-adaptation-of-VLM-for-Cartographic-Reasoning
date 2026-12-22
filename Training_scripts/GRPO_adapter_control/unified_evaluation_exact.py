@@ -4,12 +4,12 @@ from __future__ import annotations
 from pathlib import Path
 import sys
 
-ROOT = Path(__file__).resolve().parents[2] / "Evaluation_scripts" / "GRPO_ablation"
+ROOT = Path(__file__).resolve().parents[2] / "Evaluation_scripts"
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from mapverse_evaluation_exact import evaluate_exact as mapverse_exact
-from mapwise_evaluation_exact import evaluate_sample as mapwise_sample
+from scoring.mapverse_exact import evaluate_exact as mapverse_exact
+from scoring.mapwise_exact import evaluate_sample as mapwise_sample
 
 
 def evaluate_sample(record):

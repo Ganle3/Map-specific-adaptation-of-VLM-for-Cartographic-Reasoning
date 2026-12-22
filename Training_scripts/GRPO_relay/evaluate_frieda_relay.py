@@ -22,7 +22,7 @@ for path in (RELAY_ROOT, EVALUATION_ROOT):
         sys.path.insert(0, str(path))
 
 from evaluate_core import checkpoint_adapter_path, load_policy
-from inference_frieda import (
+from checkpoint_eval.datasets.frieda_io import (
     build_frieda_prompt,
     build_prediction_record,
     completed_question_refs,
@@ -32,7 +32,7 @@ from inference_frieda import (
     resolve_frieda_images,
     save_predictions,
 )
-from frieda_evaluation import evaluate_frieda, print_summary
+from checkpoint_eval.evaluators.frieda_rules import evaluate_frieda, print_summary, ORIENTATION_PKL
 from continuous_cache_qwen3vl import _content_inputs, _resize_to_pixel_cap
 from rolling_sparse_qwen3vl import load_model
 from relay_module import RelayModule
@@ -269,8 +269,7 @@ def main() -> None:
         prediction_json=prediction_json,
         qa_json=qa_json,
         output_dir=output_dir,
-        orientation_pkl=(EVALUATION_ROOT / "orientation.pkl"
-                         if (EVALUATION_ROOT / "orientation.pkl").exists() else None),
+        orientation_pkl=ORIENTATION_PKL,
         distance_tolerance=0.20,
         judge_model=args.judge_model,
         judge_load_in_4bit=True,

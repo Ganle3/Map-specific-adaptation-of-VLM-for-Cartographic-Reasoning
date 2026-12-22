@@ -149,8 +149,8 @@ def main():
     for path in paths:
         if not path.is_file():
             raise FileNotFoundError(path)
-    sys.path.insert(0, str(VLM_DIR / "Evaluation_scripts" / "GRPO_ablation"))
-    import inference_mapwise_trl as inference
+    sys.path.insert(0, str(VLM_DIR / "Evaluation_scripts"))
+    from checkpoint_eval.loaders import vlm as inference
     import torch
     import transformers
     from PIL import Image

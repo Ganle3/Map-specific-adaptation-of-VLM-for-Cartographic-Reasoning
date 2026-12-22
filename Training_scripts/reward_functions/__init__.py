@@ -1,2 +1,1 @@
-"""Training-only reward functions; benchmark evaluators remain unchanged."""
-
+"""Compatibility imports for shared scoring code in Evaluation_scripts."""

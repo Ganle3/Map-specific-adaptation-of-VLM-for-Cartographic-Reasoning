@@ -34,8 +34,8 @@ SEED = 3407
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 VLM_ROOT = SCRIPT_DIR.parents[1]
-INFERENCE_DIR = VLM_ROOT / "Evaluation_scripts" / "GRPO_ablation"
-DEFAULT_EVALUATOR = INFERENCE_DIR / "mapwise_evaluation_exact.py"
+INFERENCE_DIR = VLM_ROOT / "Evaluation_scripts"
+DEFAULT_EVALUATOR = INFERENCE_DIR / "scoring" / "mapwise_exact.py"
 
 
 def parse_args() -> argparse.Namespace:
@@ -189,7 +189,7 @@ def main() -> None:
             raise FileNotFoundError(f"Missing {name}: {path}")
 
     sys.path.insert(0, str(INFERENCE_DIR))
-    import inference_mapwise_trl as inference
+    from checkpoint_eval.loaders import vlm as inference
     evaluator = load_module("mapwise_grpo_exact_evaluator", evaluator_path)
     samples = inference.load_json_list(qa_json)
     if args.limit is not None:

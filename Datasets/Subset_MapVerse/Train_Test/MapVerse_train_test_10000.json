@@ -1,0 +1,107 @@
+{
+  "source_csv_questions": 11837,
+  "source_choropleth_images": 132,
+  "eligible_questions": 11434,
+  "eligible_non_choropleth_questions": 10037,
+  "eligible_choropleth_questions": 1397,
+  "eligible_choropleth_fraction": 0.12217946475424174,
+  "excluded_questions": {
+    "missing_required_field": 30,
+    "pil_incompatible_or_missing_image": 69,
+    "reasoning": 304
+  },
+  "invalid_images": {
+    "211.svg": "UnidentifiedImageError: cannot identify image file 'C:\\\\Users\\\\junyhuang\\\\Thesis\\\\MapVerse\\\\data\\\\imgs\\\\211.svg'",
+    "22.png": "FileNotFoundError: [Errno 2] No such file or directory: 'C:\\\\Users\\\\junyhuang\\\\Thesis\\\\MapVerse\\\\data\\\\imgs\\\\22.png'",
+    "385.svg": "UnidentifiedImageError: cannot identify image file 'C:\\\\Users\\\\junyhuang\\\\Thesis\\\\MapVerse\\\\data\\\\imgs\\\\385.svg'",
+    "407.svg": "UnidentifiedImageError: cannot identify image file 'C:\\\\Users\\\\junyhuang\\\\Thesis\\\\MapVerse\\\\data\\\\imgs\\\\407.svg'",
+    "51.svg": "UnidentifiedImageError: cannot identify image file 'C:\\\\Users\\\\junyhuang\\\\Thesis\\\\MapVerse\\\\data\\\\imgs\\\\51.svg'"
+  },
+  "semantic_annotation": {
+    "choropleth_questions_annotated_individually": 1397,
+    "choropleth_ability_distribution": {
+      "L0": 176,
+      "L1": 93,
+      "L2": 478,
+      "L3": 523,
+      "L4": 127
+    },
+    "classification_prompt": "semantic_classification_prompt.txt",
+    "keyword_classification_used": false
+  },
+  "selection": {
+    "method": "whole-image deterministic selection; natural eligible choropleth proportion; test ability balancing; no image leakage",
+    "target_choropleth_questions_total": 1222,
+    "target_choropleth_questions_train": 978,
+    "target_choropleth_questions_test": 244,
+    "test_ability_target": {
+      "L0": 400,
+      "L1": 400,
+      "L2": 400,
+      "L3": 400,
+      "L4": 400
+    },
+    "train_ability_target": {
+      "L0": 356,
+      "L1": 1580,
+      "L2": 2883,
+      "L3": 2882,
+      "L4": 299
+    }
+  },
+  "train": {
+    "questions": 8000,
+    "images": 687,
+    "choropleth_questions": 978,
+    "choropleth_images": 90,
+    "choropleth_fraction": 0.12225,
+    "ability_distribution": {
+      "L0": 353,
+      "L1": 1566,
+      "L2": 2896,
+      "L3": 2899,
+      "L4": 286
+    },
+    "answer_type_distribution": {
+      "Boolean": 1382,
+      "Counting": 1792,
+      "Listing": 593,
+      "Ranking": 502,
+      "Single Entity": 3731
+    }
+  },
+  "test": {
+    "questions": 2000,
+    "images": 167,
+    "choropleth_questions": 244,
+    "choropleth_images": 22,
+    "choropleth_fraction": 0.122,
+    "ability_distribution": {
+      "L0": 400,
+      "L1": 400,
+      "L2": 400,
+      "L3": 400,
+      "L4": 400
+    },
+    "answer_type_distribution": {
+      "Boolean": 282,
+      "Counting": 288,
+      "Listing": 218,
+      "Ranking": 12,
+      "Single Entity": 1200
+    }
+  },
+  "image_overlap": 0,
+  "output_fields": [
+    "source_row",
+    "image_name",
+    "question",
+    "correct_answer",
+    "answer_type",
+    "ability_level",
+    "question_type",
+    "map_type",
+    "geographic_level"
+  ],
+  "unused_eligible_questions": 1434
+}

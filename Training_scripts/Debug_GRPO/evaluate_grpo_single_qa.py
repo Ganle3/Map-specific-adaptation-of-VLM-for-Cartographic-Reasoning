@@ -13,6 +13,13 @@ def read_json(path):
     return json.loads(path.read_text(encoding="utf-8-sig"))
 
 
+def read_prediction_rows(path):
+    if path.suffix.casefold() == ".jsonl":
+        return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()
+                if line.strip()]
+    return read_json(path)
+
+
 def discover(run_dir, reference):
     targets = []
     if reference:
@@ -59,9 +66,9 @@ def main():
     reference = args.reference_adapter.expanduser().resolve() if args.reference_adapter else None
     qa = repo / "Datasets/Processed_Mapwise/Train_Val/mapwise_grpo_debug_single_src2051.json"
     image_root = repo / "Datasets/mapwise-dataset"
-    scripts = repo / "Evaluation_scripts/GRPO_ablation"
-    inference = scripts / "inference_mapwise_trl.py"
-    scorer = scripts / "mapwise_evaluation_exact.py"
+    scripts = repo / "Evaluation_scripts/checkpoint_eval"
+    inference = scripts / "infer.py"
+    scorer = scripts / "evaluate.py"
     for path in (qa, image_root, inference, scorer):
         if not path.exists():
             raise FileNotFoundError(path)
@@ -101,7 +108,7 @@ def main():
     for label, step, adapter in targets:
         destination = output / label
         destination.mkdir(exist_ok=True)
-        predictions = destination / "predictions.json"
+        predictions = destination / "predictions.jsonl"
         row = {"checkpoint": label, "debug_step": step, "adapter_path": str(adapter) if adapter else "",
                "status": "failed", "total": "", "correct": "", "accuracy_percent": "",
                "mean_generated_tokens": "", "truncated": "", "inference_errors": "",
@@ -112,49 +119,42 @@ def main():
         print(f"\nEvaluating {label}: {adapter}", flush=True)
         try:
             if adapter is None:
-                records = read_json(baseline_predictions)
+                records = read_prediction_rows(baseline_predictions)
                 if any(r.get("adapter_path") not in (None, "", "baseline") for r in records):
                     raise ValueError("Baseline predictions contain an adapter; expected raw base model.")
-                predictions.write_text(json.dumps(records, ensure_ascii=False, indent=2), encoding="utf-8")
+                predictions = baseline_predictions
             else:
                 with (destination / "inference.log").open("a", encoding="utf-8") as log:
                     subprocess.run([
                         sys.executable, "-u", str(inference),
-                        "--adapter-path", str(adapter), "--qa-json", str(qa),
-                        "--image-root", str(image_root), "--output-json", str(predictions),
+                        "--dataset", "mapwise", "--model", "Qwen/Qwen3-VL-8B-Thinking",
+                        "--checkpoint", str(adapter), "--gold", str(qa),
+                        "--image-root", str(image_root), "--output", str(predictions),
                         "--max-new-tokens", str(args.max_new_tokens),
-                        "--thinking", args.thinking,
+                        "--thinking-mode", args.thinking, "--resume",
                     ], stdout=log, stderr=subprocess.STDOUT, check=True)
-            records = read_json(predictions)
-            expected_records = {(r['country'], r['source_index']): r for r in read_json(qa)}
-            seen = set()
-            for r in records:
-                key = (r['country'], r['source_index'])
-                if key in seen or key not in expected_records:
-                    raise ValueError("Duplicate or unknown QA in predictions.")
-                seen.add(key)
-                if any(r.get(f) != expected_records[key].get(f) for f in
-                       ('question', 'ground_truth', 'map_no', 'template_no', 'ground_truth_type')):
-                    raise ValueError("Prediction QA metadata does not match evaluation dataset.")
-                if r.get('max_new_tokens') != args.max_new_tokens or r.get('thinking_mode') != args.thinking:
-                    raise ValueError("Prediction decoding settings differ from requested evaluation.")
-            errors = sum(r.get("generation_status") == "error" for r in records)
+            records = read_prediction_rows(predictions)
+            errors = sum(bool(r.get("error")) or r.get("generation_status") == "error" for r in records)
             row.update(total=len(records), inference_errors=errors)
             if len(records) != expected or errors:
                 raise ValueError(f"Expected {expected} predictions; found {len(records)}, errors={errors}")
+            scores = destination / "scores.json"
             with (destination / "scoring.log").open("w", encoding="utf-8") as log:
                 subprocess.run([
-                    sys.executable, str(scorer), "--predictions-json", str(predictions),
-                    "--output-dir", str(destination / "scores"),
+                    sys.executable, str(scorer), "--dataset", "mapwise",
+                    "--gold", str(qa), "--predictions", str(predictions),
+                    "--output", str(scores),
                 ], stdout=log, stderr=subprocess.STDOUT, check=True)
-            summary = read_json(destination / "scores/evaluation_summary.json")
+            report = read_json(scores)
+            summary = report["summary"]["overall"]
             if summary["total"] != expected:
                 raise ValueError(f"Scorer evaluated {summary['total']} rather than {expected} QAs")
             row.update(
                 status="ok", correct=summary["correct"],
-                accuracy_percent=round(100 * summary["validation_accuracy"], 4),
+                accuracy_percent=round(100 * summary["accuracy"], 4),
                 mean_generated_tokens=round(sum(r.get("generated_tokens", 0) for r in records) / expected, 2),
-                truncated=sum(r.get("generation_status") == "truncated" for r in records),
+                truncated=sum(not r.get("final_answer") and
+                              r.get("generated_tokens", 0) >= args.max_new_tokens for r in records),
             )
             if args.partition_debug44:
                 with (destination / "partition_scoring.log").open("w", encoding="utf-8") as log:

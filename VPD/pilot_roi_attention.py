@@ -216,8 +216,8 @@ def main():
     import torch
     import transformers
     from PIL import Image, ImageDraw
-    sys.path.insert(0, str(ROOT / 'Evaluation_scripts' / 'GRPO_ablation'))
-    import inference_mapwise_trl as inference
+    sys.path.insert(0, str(ROOT / 'Evaluation_scripts'))
+    from checkpoint_eval.loaders import vlm as inference
     model, processor, loaded_adapter = inference.load_model_and_processor(adapter_path=args.adapter_path.resolve())
     model.eval()
     # Use eager for ALL branches including lambda=1; preserve standard HF causal masking.

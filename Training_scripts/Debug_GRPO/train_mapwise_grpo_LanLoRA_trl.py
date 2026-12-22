@@ -157,7 +157,7 @@ DEFAULT_QA_JSON = (
 )
 DEFAULT_IMAGE_ROOT = DATA_ROOT / "mapwise-dataset"
 DEFAULT_EVALUATION_SCRIPT = (
-    VLM_ROOT / "Evaluation_scripts" / "GRPO_ablation" / "mapwise_evaluation_exact.py"
+    VLM_ROOT / "Evaluation_scripts" / "scoring" / "mapwise_exact.py"
 )
 DEFAULT_OUTPUT_DIR = (
     OUTPUT_ROOT / "MapWise_GRPO_Qwen3-VL-8B-Thinking_LanLoRA_TRL"

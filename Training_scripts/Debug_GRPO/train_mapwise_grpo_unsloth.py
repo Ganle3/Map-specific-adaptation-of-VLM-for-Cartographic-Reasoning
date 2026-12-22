@@ -5,7 +5,7 @@
 - 4-bit QLoRA base model.
 - Only Vision LoRA scopes enabled at first.
 - 4 rollouts per prompt, temperature=0.8, top_p=0.95.
-- Correctness reward reuses mapwise_evaluation.py and ONLY strict_exact_match.
+- Correctness reward reuses scoring/mapwise_benchmark.py and ONLY strict_exact_match.
 (- Format reward: +0.05 for exactly one non-empty ``Final answer:`` line.
 (- Behavior reward: -0.10 for severe repeated 4-gram reasoning-loop behavior.
 - No extra missing-final-answer penalty.
@@ -82,8 +82,8 @@ DEFAULT_IMAGE_ROOT = Path(
     r"C:\Users\junyhuang\Thesis\VLM_adaptation\Datasets\mapwise-dataset"
 )
 
-DEFAULT_EVALUATION_SCRIPT = Path(
-    r"C:\Users\junyhuang\Thesis\VLM_adaptation\Evaluation_scripts\mapwise_evaluation.py"
+DEFAULT_EVALUATION_SCRIPT = (
+    Path(__file__).resolve().parents[2] / "Evaluation_scripts" / "scoring" / "mapwise_benchmark.py"
 )
 
 
@@ -96,7 +96,7 @@ def load_evaluation_module(evaluation_script: Path):
     if not evaluation_script.is_file():
         raise FileNotFoundError(
             f"MapWise evaluation script not found:\n{evaluation_script}\n"
-            "Use --evaluation-script to point to mapwise_evaluation.py."
+            "Use --evaluation-script to point to scoring/mapwise_benchmark.py."
         )
 
     spec = importlib.util.spec_from_file_location(

@@ -45,9 +45,9 @@ def main():
     if args.samples < 2 or args.seed_start < 0:
         p.error('Require samples>=2 and nonnegative seed start')
     repo = Path(__file__).resolve().parents[2]
-    sys.path.insert(0, str(repo/'Evaluation_scripts/GRPO_ablation'))
-    import inference_mapwise_trl as inference
-    import mapwise_evaluation_exact as scorer
+    sys.path.insert(0, str(repo/'Evaluation_scripts'))
+    from checkpoint_eval.loaders import vlm as inference
+    from scoring import mapwise_exact as scorer
     from train_mapwise_grpo_single_qa import validate_qa
     from PIL import Image
     import torch

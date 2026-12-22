@@ -26,11 +26,11 @@ from PIL import Image
 
 VPD_DIR = Path(__file__).resolve().parent
 VLM_DIR = VPD_DIR.parents[1]
-INFERENCE_DIR = VLM_DIR / "Evaluation_scripts" / "GRPO_ablation"
+INFERENCE_DIR = VLM_DIR / "Evaluation_scripts"
 sys.path.insert(0, str(INFERENCE_DIR))
 
 import torch  # noqa: E402
-import inference_mapwise_trl as inference  # noqa: E402
+from checkpoint_eval.loaders import vlm as inference  # noqa: E402
 from transformers import StoppingCriteria, StoppingCriteriaList  # noqa: E402
 
 

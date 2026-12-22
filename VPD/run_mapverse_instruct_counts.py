@@ -14,8 +14,8 @@ from transformers import AutoModelForImageTextToText, AutoProcessor
 
 VPD_DIR = Path(__file__).resolve().parent
 VLM_DIR = VPD_DIR.parent
-sys.path.insert(0, str(VLM_DIR / "Evaluation_scripts" / "GRPO_ablation"))
-import inference_mapwise_trl as inference  # noqa: E402
+sys.path.insert(0, str(VLM_DIR / "Evaluation_scripts"))
+from checkpoint_eval.loaders import vlm as inference  # noqa: E402
 
 MODEL_REPO = "unsloth/Qwen3-VL-8B-Instruct-unsloth-bnb-4bit"
 CACHE = Path.home() / ".cache" / "huggingface" / "hub" / "models--unsloth--Qwen3-VL-8B-Instruct-unsloth-bnb-4bit" / "snapshots"

@@ -52,12 +52,12 @@ def main():
     if args.baseline_only and (args.checkpoint_steps is not None or args.checkpoint_stride is not None):
         parser.error('--baseline-only cannot be combined with checkpoint selection')
     repo=Path(__file__).resolve().parents[2]
-    sys.path.insert(0,str(repo/'Evaluation_scripts/GRPO_ablation'))
+    sys.path.insert(0,str(repo/'Evaluation_scripts'))
     import torch
     from PIL import Image
     from transformers import set_seed
-    import inference_mapwise_trl as inference
-    from inference_mapwise_trl_e2 import install
+    from checkpoint_eval.loaders import vlm as inference
+    from checkpoint_eval.loaders.e2 import install
     spec = importlib.util.spec_from_file_location('scorer', args.evaluation_script.expanduser().resolve())
     scorer = importlib.util.module_from_spec(spec); spec.loader.exec_module(scorer)
     from evaluate_single_qa_sampling_extended import paired_summary
@@ -113,8 +113,8 @@ def main():
         temperature=.8,top_p=.95,top_k=0,seeds_per_qa=args.sampling_draws,seed_start=900000,
         include_greedy=not args.skip_greedy,
         source_sha256=sha(Path(__file__)),
-        dependency_hashes={name:sha(repo/'Evaluation_scripts/GRPO_ablation'/name) for name in
-            ['inference_mapwise_trl.py','inference_mapwise_trl_e2.py','mapwise_evaluation_exact.py']},
+        dependency_hashes={name:sha(repo/'Evaluation_scripts'/name) for name in
+            ['checkpoint_eval/loaders/vlm.py','checkpoint_eval/loaders/e2.py','scoring/mapwise_exact.py']},
         checkpoint_hashes={label:sha(cp/'adapter_model.safetensors') for label,cp in targets if cp})
     mp=out/'manifest.json'
     if mp.exists() and json.loads(mp.read_text())!=manifest:raise ValueError('Evaluation manifest changed')
