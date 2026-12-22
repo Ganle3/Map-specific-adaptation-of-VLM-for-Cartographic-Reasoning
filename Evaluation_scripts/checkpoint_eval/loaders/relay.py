@@ -30,7 +30,7 @@ def _relay_modules():
 
 class Backend:
     def __init__(self, model_name: str, checkpoint: Path | None, *,
-                 load_in_4bit: bool, thinking_mode: str):
+                 load_in_4bit: bool, thinking_mode: str, max_pixels: int | None = None):
         import torch
 
         if checkpoint is None:
@@ -58,6 +58,8 @@ class Backend:
         self.builder = self.ops[builder] if builder else None
         self.generator = self.ops[generator]
         self.max_pixels = int(state.get("max_pixels", 1_000_000))
+        if max_pixels is not None and max_pixels != self.max_pixels:
+            raise ValueError("Requested max_pixels differs from relay checkpoint training metadata")
         self.model, self.processor = self.ops["load_model"](
             model_name or None,
             self.ops["checkpoint_adapter_path"](checkpoint),

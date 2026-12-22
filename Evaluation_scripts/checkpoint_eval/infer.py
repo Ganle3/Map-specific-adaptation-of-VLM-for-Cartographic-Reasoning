@@ -36,6 +36,8 @@ def main() -> None:
                         help="Python module exposing Backend; use a scheme-specific module for learnable tokens")
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--max-new-tokens", type=int, default=500)
+    parser.add_argument("--max-pixels", type=int, default=None,
+                        help="Cap each source image at this many pixels before model processing")
     parser.add_argument("--thinking-mode", choices=("auto", "on", "off"), default="auto")
     parser.add_argument("--no-4bit", action="store_true")
     parser.add_argument("--start-index", type=int, default=0,
@@ -51,6 +53,8 @@ def main() -> None:
     args = parser.parse_args()
     if args.max_new_tokens < 1:
         parser.error("--max-new-tokens must be positive")
+    if args.max_pixels is not None and args.max_pixels < 1:
+        parser.error("--max-pixels must be positive")
     if args.start_index < 0 or (args.limit is not None and args.limit < 1):
         parser.error("--start-index must be >= 0 and --limit must be positive")
     samples, _ = load_gold(args.dataset, args.gold,
@@ -71,6 +75,7 @@ def main() -> None:
                 "dataset": args.dataset, "model": args.model, "checkpoint": checkpoint,
                 "backend_module": args.backend_module, "load_in_4bit": not args.no_4bit,
                 "max_new_tokens": args.max_new_tokens, "thinking_mode": args.thinking_mode,
+                "max_pixels": args.max_pixels,
                 "exclude_reasoning": args.exclude_reasoning,
             }
             for field, value in expected.items():
@@ -88,8 +93,11 @@ def main() -> None:
         print(f"All {len(samples)} samples already present in {args.output}")
         return
     backend_type = importlib.import_module(args.backend_module).Backend
-    backend = backend_type(args.model, args.checkpoint,
-                           load_in_4bit=not args.no_4bit, thinking_mode=args.thinking_mode)
+    backend_kwargs = {"load_in_4bit": not args.no_4bit,
+                      "thinking_mode": args.thinking_mode}
+    if args.max_pixels is not None:
+        backend_kwargs["max_pixels"] = args.max_pixels
+    backend = backend_type(args.model, args.checkpoint, **backend_kwargs)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("a" if args.resume else "w", encoding="utf-8") as stream:
         for sample in pending:
@@ -114,6 +122,7 @@ def main() -> None:
                 "raw_response": raw, "final_answer": final,
                 "generated_tokens": generated_tokens, "inference_seconds": seconds,
                 "max_new_tokens": args.max_new_tokens, "thinking_mode": args.thinking_mode,
+                "max_pixels": args.max_pixels,
                 "exclude_reasoning": args.exclude_reasoning,
                 "error": error,
             }

@@ -130,19 +130,24 @@ standalone `test_sample.py` is superseded by `infer.py --limit 1` plus
 
 ## Original-model baseline matrix on Euler
 
-`checkpoint_eval/jobs/original_models_three_datasets.sbatch` runs a 12-task
-Slurm array: four original models by three gold files. It uses BF16 on one
-A100 per task, no adapter, greedy generation, and a 10,000-token output
-budget for Qwen3-VL-8B-Thinking and Ministral-3-8B-Reasoning-2512.
+`Euler_results/VisionLoRA/debug50/jobs/original_models_three_datasets.sbatch`
+runs one 120-hour Slurm job on one RTX 4090, processing four original models by
+three gold files sequentially. It uses NF4 4-bit base weights with BF16
+compute and double quantization, no adapter, greedy generation, and a
+1,000,000-pixel cap on each source image before model preprocessing. The
+output budget is 10,000 tokens for Qwen3-VL-8B-Thinking and
+Ministral-3-8B-Reasoning-2512.
 Qwen3-VL-8B-Instruct and Gemma-4-E4B-it use 2,048 tokens; Gemma thinking is
-disabled. Each task writes `predictions.jsonl` and `report.json` under one
+disabled. Each model/dataset pair writes `predictions.jsonl` and `report.json` under one
 model/dataset directory. The report contains strict accuracy by answer type,
 mean inference seconds, mean generated tokens, and separate FRIEDA judge time.
+An `EVAL_LIMIT` smoke test uses the same FRIEDA judge as the full run.
 The inference job uses `--fail-on-error` so incompatible model APIs cannot
-silently become a batch of zero-score predictions. Failed tasks are resumable
-by array index. To smoke-test all combinations before the full run, submit
-`sbatch --array=0-11%2 --export=ALL,EVAL_LIMIT=2
-Evaluation_scripts/checkpoint_eval/jobs/original_models_three_datasets.sbatch`;
+silently become a batch of zero-score predictions. A stopped run can be
+resubmitted with the same output root: completed prediction rows are skipped
+and remaining pairs run in order. To smoke-test all combinations before the full run, submit
+`sbatch --export=ALL,EVAL_LIMIT=2
+Euler_results/VisionLoRA/debug50/jobs/original_models_three_datasets.sbatch`;
 smoke outputs go under `smoke_2/` so they cannot be mixed with full results.
 
 Qwen IDs must be present in Euler's offline HF cache, or the

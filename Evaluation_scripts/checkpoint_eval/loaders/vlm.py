@@ -12,6 +12,7 @@ import torch
 from peft import PeftModel
 from PIL import Image
 from transformers import AutoModelForImageTextToText, AutoProcessor, BitsAndBytesConfig
+from checkpoint_eval.loaders.image_utils import resize_to_max_pixels
 try:
     from transformers import AutoModelForMultimodalLM
 except ImportError:
@@ -494,6 +495,7 @@ def generate_response(
     top_k: Optional[int] = None,
     seed: Optional[int] = None,
     thinking_mode: str = THINKING_MODE,
+    max_pixels: Optional[int] = None,
 ) -> tuple[str, int]:
     """Generate one response.
 
@@ -505,7 +507,7 @@ def generate_response(
     if do_sample and temperature is not None and temperature <= 0:
         raise ValueError("temperature must be positive when sampling.")
     with Image.open(image_path) as source_image:
-        image = source_image.convert("RGB")
+        image = resize_to_max_pixels(source_image.convert("RGB"), max_pixels)
         inputs = prepare_multimodal_inputs(
             processor=processor,
             image=image,
