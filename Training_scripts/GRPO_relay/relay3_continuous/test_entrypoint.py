@@ -7,6 +7,10 @@ from train import prepare_argv
 
 
 class EntrypointTests(unittest.TestCase):
+    def test_default_uses_eight_relays(self):
+        args = prepare_argv([])
+        self.assertEqual(args[args.index("--num-relay-tokens") + 1], "8")
+
     def test_joint_run_fixes_dynamic_continuous_mode_and_keeps_controls(self):
         args = prepare_argv([
             "--num-relay-tokens", "4", "--learning-rate", "0.002",

@@ -25,6 +25,7 @@ def prepare_argv(argv: list[str]) -> list[str]:
     relay_only = "--relay-only" in argv
     if relay_only:
         argv = [argument for argument in argv if argument != "--relay-only"]
+    relay_count = [] if "--num-relay-tokens" in specified else ["--num-relay-tokens", "8"]
     return [
         "--policy-kind", "image_question_cot_shared",
         "--placement", "dynamic_cot_relay",
@@ -32,6 +33,7 @@ def prepare_argv(argv: list[str]) -> list[str]:
         "--correctness-reward-mode", "continuous",
         *([] if relay_only else ["--train-adapter"]),
         "--max-grad-norm", "0.1",
+        *relay_count,
         *argv,
     ]
 

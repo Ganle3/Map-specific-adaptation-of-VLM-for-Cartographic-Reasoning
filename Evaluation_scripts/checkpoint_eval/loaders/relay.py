@@ -57,6 +57,8 @@ class Backend:
             raise ValueError("Relay checkpoint placement does not match policy_kind")
         self.builder = self.ops[builder] if builder else None
         self.generator = self.ops[generator]
+        self.relay_visible_scope = str(state.get("relay_visible_scope", "image_question"))
+        self.relay_layer_mode = str(state.get("relay_layer_mode", "continuous"))
         self.max_pixels = int(state.get("max_pixels", 1_000_000))
         if max_pixels is not None and max_pixels != self.max_pixels:
             raise ValueError("Requested max_pixels differs from relay checkpoint training metadata")
@@ -107,10 +109,15 @@ class Backend:
                         inputs, global_features,
                     )
                 else:
+                    builder_kwargs = {"with_grad": False}
+                    if self.policy_kind == "image_question_cot_shared":
+                        builder_kwargs["relay_visible_scope"] = self.relay_visible_scope
                     augmented, _ = self.builder(
                         self.model, self.processor.tokenizer, inputs,
-                        global_features, self.policy, with_grad=False,
+                        global_features, self.policy, **builder_kwargs,
                     )
+                    if self.policy_kind == "image_question_cot_shared":
+                        augmented["relay_layer_mode"] = self.relay_layer_mode
                 prefix_length = augmented["input_ids"].shape[1]
                 generated = self.generator(
                     self.model, **augmented, do_sample=False, num_beams=1,

@@ -3,7 +3,7 @@ param(
     [string]$Dataset,
     [string]$Adapter,
     [string]$OutputDir,
-    [int]$NumRelayTokens = 2,
+    [int]$NumRelayTokens = 8,
     [double]$RelayLearningRate = 0.002,
     [double]$AdapterLearningRate = 0.000005,
     [int]$MaxSteps = 4000,

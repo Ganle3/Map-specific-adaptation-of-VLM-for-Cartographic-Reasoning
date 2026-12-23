@@ -94,10 +94,12 @@ def checkpoint_path(run_dir: Path, step: int) -> Path:
     return path
 
 
-def checkpoint_adapter_path(checkpoint: Path, source_adapter: Path) -> Path:
+def checkpoint_adapter_path(checkpoint: Path, source_adapter: Path | None = None) -> Path:
     """Return the matching PEFT adapter, including relay-only checkpoints."""
     state = torch.load(checkpoint, map_location="cpu")
     if not state.get("train_adapter", False):
+        if source_adapter is None:
+            raise ValueError(f"Relay-only checkpoint requires its source adapter: {checkpoint}")
         return source_adapter
     # Use the path next to the checkpoint instead of the serialized absolute
     # path, so copied/moved Euler run directories remain evaluable.
