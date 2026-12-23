@@ -90,8 +90,9 @@ def main() -> None:
             parser.error("Existing output contains samples outside the requested slice")
     pending = [sample for sample in samples if sample["sample_id"] not in completed]
     if not pending:
-        print(f"All {len(samples)} samples already present in {args.output}")
+        print(f"All {len(samples)} samples already present in {args.output}", flush=True)
         return
+    print(f"[INFER] {len(completed)}/{len(samples)} already completed; {len(pending)} pending", flush=True)
     backend_type = importlib.import_module(args.backend_module).Backend
     backend_kwargs = {"load_in_4bit": not args.no_4bit,
                       "thinking_mode": args.thinking_mode}
@@ -100,7 +101,7 @@ def main() -> None:
     backend = backend_type(args.model, args.checkpoint, **backend_kwargs)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("a" if args.resume else "w", encoding="utf-8") as stream:
-        for sample in pending:
+        for position, sample in enumerate(pending, start=len(completed) + 1):
             start = time.perf_counter()
             try:
                 paths = image_paths(args.dataset, sample, args.image_root)
@@ -128,7 +129,13 @@ def main() -> None:
             }
             stream.write(json.dumps(row, ensure_ascii=False) + "\n")
             stream.flush()
-    print(f"Wrote {len(pending)} predictions ({len(completed)} resumed) to {args.output}")
+            print(
+                f"[INFER] {position}/{len(samples)} sample_id={sample['sample_id']} "
+                f"tokens={generated_tokens} inference_s={seconds:.3f}"
+                + (f" error={error}" if error else ""),
+                flush=True,
+            )
+    print(f"Wrote {len(pending)} predictions ({len(completed)} resumed) to {args.output}", flush=True)
 
 
 if __name__ == "__main__":
