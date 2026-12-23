@@ -94,11 +94,11 @@ def checkpoint_path(run_dir: Path, step: int) -> Path:
     return path
 
 
-def checkpoint_adapter_path(checkpoint: Path) -> Path:
-    """Return the PEFT directory saved beside a joint-training checkpoint."""
+def checkpoint_adapter_path(checkpoint: Path, source_adapter: Path) -> Path:
+    """Return the matching PEFT adapter, including relay-only checkpoints."""
     state = torch.load(checkpoint, map_location="cpu")
     if not state.get("train_adapter", False):
-        raise ValueError(f"Checkpoint did not train/save an adapter: {checkpoint}")
+        return source_adapter
     # Use the path next to the checkpoint instead of the serialized absolute
     # path, so copied/moved Euler run directories remain evaluable.
     adapter = checkpoint.with_suffix("")
@@ -211,7 +211,7 @@ def main() -> None:
             if not pending:
                 continue
             adapter_path = (args.adapter if step == 0
-                            else checkpoint_adapter_path(checkpoints[step]))
+                            else checkpoint_adapter_path(checkpoints[step], args.adapter))
             print(f"[EVAL LOAD] step={step} adapter={adapter_path}", flush=True)
             model, processor = load_model(
                 args.model, adapter_path, load_in_4bit=args.load_in_4bit
