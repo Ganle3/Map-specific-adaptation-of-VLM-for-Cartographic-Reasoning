@@ -135,10 +135,18 @@ runs one 120-hour Slurm job on one RTX 4090, processing four original models by
 three gold files sequentially. It uses NF4 4-bit base weights with BF16
 compute and double quantization, no adapter, greedy generation, and a
 1,000,000-pixel cap on each source image before model preprocessing. The
-output budget is 10,000 tokens for Qwen3-VL-8B-Thinking and
-Ministral-3-8B-Reasoning-2512.
-Qwen3-VL-8B-Instruct and Gemma-4-E4B-it use 2,048 tokens; Gemma thinking is
-disabled. Each model/dataset pair writes `predictions.jsonl` and `report.json` under one
+output budget is 10,000 tokens for Qwen3-VL-8B-Thinking,
+Ministral-3-8B-Reasoning-2512, and Gemma-4-E4B-it; Qwen3-VL-8B-Instruct
+uses 2,048 tokens. Instruct receives a direct-answer prompt, while the other
+three receive a visible-reasoning prompt. Gemma's chat-template thinking mode
+is enabled; Qwen Thinking and Ministral use their native/default mode plus
+the visible-reasoning prompt. These settings request, but cannot guarantee,
+reasoning text for every question. `response_style` is recorded in each
+prediction and checked on resume. New runs use the
+`original_models_three_datasets_nf4_1mp_modes_v2` output root so previous
+reports and predictions remain untouched. The previously completed Qwen
+Instruct FRIEDA report used a reasoning prompt and must be rerun for the
+direct-answer protocol. Each model/dataset pair writes `predictions.jsonl` and `report.json` under one
 model/dataset directory. The report contains strict accuracy by answer type,
 mean inference seconds, mean generated tokens, and separate FRIEDA judge time.
 An `EVAL_LIMIT` smoke test uses the same FRIEDA judge as the full run.
@@ -163,7 +171,7 @@ judge defaults to Euler's local Ministral-8B-Instruct-2410.
 After the two Qwen baselines finish, separate Euler jobs
 `original_ministral_three_datasets.sbatch` and
 `original_gemma_three_datasets.sbatch` run pairs 6–8 and 9–11 respectively.
-They use the same driver, datasets, output root, and `--resume` rules but have
+They use the same driver, datasets, new output root, and `--resume` rules but have
 separate one-GPU allocations and Slurm logs. The Ministral job sets an isolated
 `PYTHONUSERBASE` in scratch; the Gemma job does not use it. Both jobs leave the
 Qwen prediction files and reports untouched. They also skip any of their own

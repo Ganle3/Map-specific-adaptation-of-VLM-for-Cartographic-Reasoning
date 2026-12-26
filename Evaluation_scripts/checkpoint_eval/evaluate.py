@@ -113,7 +113,8 @@ def evaluate(dataset: str, gold: Path, predictions: Path, *, judge_model: str = 
     run_metadata: dict[str, Any] = {}
     for field in ("model", "model_name", "checkpoint", "checkpoint_step",
                   "adapter_path", "backend_module", "load_in_4bit",
-                  "max_new_tokens", "max_pixels", "thinking_mode", "exclude_reasoning"):
+                  "max_new_tokens", "max_pixels", "thinking_mode", "response_style",
+                  "exclude_reasoning"):
         values = {str(row[field]) for row in predicted.values() if row.get(field) not in (None, "")}
         if len(values) > 1:
             raise ValueError(f"Prediction file mixes {field} values: {sorted(values)}")

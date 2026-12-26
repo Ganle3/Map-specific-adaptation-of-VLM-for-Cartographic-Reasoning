@@ -39,6 +39,8 @@ def main() -> None:
     parser.add_argument("--max-pixels", type=int, default=None,
                         help="Cap each source image at this many pixels before model processing")
     parser.add_argument("--thinking-mode", choices=("auto", "on", "off"), default="auto")
+    parser.add_argument("--response-style", choices=("legacy", "direct", "reasoning"),
+                        default="legacy", help="Prompt protocol; recorded and checked on resume")
     parser.add_argument("--no-4bit", action="store_true")
     parser.add_argument("--start-index", type=int, default=0,
                         help="Zero-based position in the scoreable gold samples")
@@ -77,9 +79,10 @@ def main() -> None:
                 "max_new_tokens": args.max_new_tokens, "thinking_mode": args.thinking_mode,
                 "max_pixels": args.max_pixels,
                 "exclude_reasoning": args.exclude_reasoning,
+                "response_style": args.response_style,
             }
             for field, value in expected.items():
-                if record.get(field) != value:
+                if record.get(field, "legacy" if field == "response_style" else None) != value:
                     parser.error(f"Resume settings differ at line {line_number}: {field}")
             sample_id = str(record.get("sample_id", ""))
             if not sample_id or sample_id in completed:
@@ -105,7 +108,8 @@ def main() -> None:
             start = time.perf_counter()
             try:
                 paths = image_paths(args.dataset, sample, args.image_root)
-                prompt = build_prompt(args.dataset, str(sample["question"]))
+                prompt = build_prompt(args.dataset, str(sample["question"]),
+                                      response_style=args.response_style)
                 raw, generated_tokens = backend.generate(paths, prompt, args.max_new_tokens)
                 error = None
             except Exception as exc:
@@ -117,7 +121,9 @@ def main() -> None:
                 raw, generated_tokens = "", 0
                 error = f"{type(exc).__name__}: {exc}"
             seconds = time.perf_counter() - start
-            has_marker = bool(re.search(r"final\s+answer\s*:", raw, flags=re.I))
+            markers = list(re.finditer(r"final\s+answer\s*:", raw, flags=re.I))
+            has_marker = bool(markers)
+            visible_reasoning = bool(markers and raw[:markers[-1].start()].strip())
             final = extract_final_answer(raw) if has_marker else ""
             row = {
                 "sample_id": sample["sample_id"], "dataset": args.dataset,
@@ -128,6 +134,8 @@ def main() -> None:
                 "max_new_tokens": args.max_new_tokens, "thinking_mode": args.thinking_mode,
                 "max_pixels": args.max_pixels,
                 "exclude_reasoning": args.exclude_reasoning,
+                "response_style": args.response_style,
+                "visible_reasoning": visible_reasoning,
                 "error": error,
             }
             stream.write(json.dumps(row, ensure_ascii=False) + "\n")
@@ -135,6 +143,8 @@ def main() -> None:
             print(
                 f"[INFER] {position}/{len(samples)} sample_id={sample['sample_id']} "
                 f"tokens={generated_tokens} inference_s={seconds:.3f}"
+                + (f" visible_reasoning={int(visible_reasoning)}"
+                   if args.response_style == "reasoning" else "")
                 + (f" error={error}" if error else ""),
                 flush=True,
             )
