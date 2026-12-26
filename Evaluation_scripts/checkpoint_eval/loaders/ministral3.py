@@ -68,14 +68,14 @@ class Backend:
         if pixels is None:
             raise ValueError("MistralCommonBackend did not return pixel_values")
         tokenized["pixel_values"] = pixels.to(dtype=self.torch.bfloat16)
-        # Mistral 3 requires one image size per supplied image. The tokenizer
-        # pads processed images to a common shape, which is what the vision
-        # encoder consumes (see the model card's single-image example).
-        image_sizes = [tuple(pixels.shape[-2:])] * len(image_paths)
+        # Recent MistralCommonBackend versions already return image_sizes.
+        # Only fill it for older versions, and pass it to generate exactly once.
+        if tokenized.get("image_sizes") is None:
+            tokenized["image_sizes"] = [tuple(pixels.shape[-2:])] * len(image_paths)
         prompt_length = tokenized["input_ids"].shape[-1]
         with self.torch.inference_mode():
             output = self.model.generate(
-                **tokenized, image_sizes=image_sizes, max_new_tokens=max_new_tokens,
+                **tokenized, max_new_tokens=max_new_tokens,
                 do_sample=False, use_cache=True,
             )
         generated = output[0, prompt_length:]

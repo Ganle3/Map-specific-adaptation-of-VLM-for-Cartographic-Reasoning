@@ -109,10 +109,13 @@ def main() -> None:
                 raw, generated_tokens = backend.generate(paths, prompt, args.max_new_tokens)
                 error = None
             except Exception as exc:
+                if args.fail_on_error:
+                    raise RuntimeError(
+                        f"Inference failed for sample {sample['sample_id']}: "
+                        f"{type(exc).__name__}: {exc}"
+                    ) from exc
                 raw, generated_tokens = "", 0
                 error = f"{type(exc).__name__}: {exc}"
-            if error and args.fail_on_error:
-                raise RuntimeError(f"Inference failed for sample {sample['sample_id']}: {error}")
             seconds = time.perf_counter() - start
             has_marker = bool(re.search(r"final\s+answer\s*:", raw, flags=re.I))
             final = extract_final_answer(raw) if has_marker else ""

@@ -154,9 +154,21 @@ Qwen IDs must be present in Euler's offline HF cache, or the
 `QWEN_THINKING`/`QWEN_INSTRUCT` environment variables must point to complete
 local weight directories. The default Ministral and Gemma paths match earlier
 Euler jobs and may also be overridden. For Ministral the container needs
-Transformers 5 and `mistral-common>=1.8.6` with image support; Gemma 4 needs
-a Transformers build exporting `AutoModelForMultimodalLM`. The FRIEDA judge
-defaults to Euler's local Ministral-8B-Instruct-2410.
+Transformers 5 and a compatible `mistral-common` with image support. The
+current Euler container's Transformers import requires `ReasoningEffort`, so
+the isolated scratch user base uses `mistral-common[image]==1.10.0`; Gemma 4
+needs a Transformers build exporting `AutoModelForMultimodalLM`. The FRIEDA
+judge defaults to Euler's local Ministral-8B-Instruct-2410.
+
+After the two Qwen baselines finish, separate Euler jobs
+`original_ministral_three_datasets.sbatch` and
+`original_gemma_three_datasets.sbatch` run pairs 6–8 and 9–11 respectively.
+They use the same driver, datasets, output root, and `--resume` rules but have
+separate one-GPU allocations and Slurm logs. The Ministral job sets an isolated
+`PYTHONUSERBASE` in scratch; the Gemma job does not use it. Both jobs leave the
+Qwen prediction files and reports untouched. They also skip any of their own
+model/dataset pairs that already have a nonempty `report.json`, preserving
+completed reports across resubmissions.
 
 ## Legacy `GRPO_ablation` audit
 
