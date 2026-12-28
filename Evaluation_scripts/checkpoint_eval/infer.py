@@ -1,7 +1,7 @@
 """Generate dataset predictions; scoring is deliberately a separate command.
 
 Learnable-token variants implement the same Backend(model_name, checkpoint,
-load_in_4bit, thinking_mode).generate(images, prompt, max_new_tokens) interface
+load_in_4bit, thinking_mode).generate(images, prompt, max_new_tokens, question=...) interface
 and are selected with --backend-module. The adapter-only backend is built in.
 """
 
@@ -110,7 +110,10 @@ def main() -> None:
                 paths = image_paths(args.dataset, sample, args.image_root)
                 prompt = build_prompt(args.dataset, str(sample["question"]),
                                       response_style=args.response_style)
-                raw, generated_tokens = backend.generate(paths, prompt, args.max_new_tokens)
+                raw, generated_tokens = backend.generate(
+                    paths, prompt, args.max_new_tokens,
+                    question=str(sample["question"]),
+                )
                 error = None
             except Exception as exc:
                 if args.fail_on_error:

@@ -99,17 +99,6 @@
     "geographic_level": "_region"
   },
   {
-    "source_row": 20,
-    "image_name": "2.webp",
-    "question": "which city is the most north?",
-    "correct_answer": "Kharkiv",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional', 'Comparative']",
-    "map_type": "_conflict",
-    "geographic_level": "_region"
-  },
-  {
     "source_row": 126,
     "image_name": "14.png",
     "question": "How many continents are colored on the map?",
@@ -308,17 +297,6 @@
     "geographic_level": "_world"
   },
   {
-    "source_row": 288,
-    "image_name": "30.jpg",
-    "question": "Which is the westernmost continent on the map",
-    "correct_answer": "Africa",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional', 'Comparative']",
-    "map_type": "_network",
-    "geographic_level": "_world"
-  },
-  {
     "source_row": 289,
     "image_name": "30.jpg",
     "question": "Where is Atlantic Ocean on the map?",
@@ -363,17 +341,6 @@
     "geographic_level": "_region"
   },
   {
-    "source_row": 333,
-    "image_name": "35.jpg",
-    "question": "Which direction does the ferry travel from Boston to Provincetown?",
-    "correct_answer": "Southeast",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional']",
-    "map_type": "_network",
-    "geographic_level": "_region"
-  },
-  {
     "source_row": 334,
     "image_name": "35.jpg",
     "question": "What large body of water does the ferry route cross?",
@@ -390,17 +357,6 @@
     "question": "Is Brockton directly along the ferry line?",
     "correct_answer": "No",
     "answer_type": "Boolean",
-    "ability_level": "L3",
-    "question_type": "['Positional']",
-    "map_type": "_network",
-    "geographic_level": "_region"
-  },
-  {
-    "source_row": 336,
-    "image_name": "35.jpg",
-    "question": "Which town is closer to the midpoint of the ferry route, Quincy or Revere?",
-    "correct_answer": "Quincy",
-    "answer_type": "Single Entity",
     "ability_level": "L3",
     "question_type": "['Positional']",
     "map_type": "_network",
@@ -506,17 +462,6 @@
     "geographic_level": "_subcontinent"
   },
   {
-    "source_row": 346,
-    "image_name": "36.png",
-    "question": "Which disputed area is marked between India and China west of Arunachal Pradesh?",
-    "correct_answer": "Aksai Chin",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Visual', 'Positional']",
-    "map_type": "_conflict",
-    "geographic_level": "_subcontinent"
-  },
-  {
     "source_row": 347,
     "image_name": "36.png",
     "question": "Which neighboring country on the map lies directly south of Arunachal Pradesh?",
@@ -524,17 +469,6 @@
     "answer_type": "Single Entity",
     "ability_level": "L3",
     "question_type": "['Positional']",
-    "map_type": "_conflict",
-    "geographic_level": "_subcontinent"
-  },
-  {
-    "source_row": 348,
-    "image_name": "36.png",
-    "question": "Which body of water is shown south of Bangladesh on the map?",
-    "correct_answer": "Bay of Bengal",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Visual', 'Positional']",
     "map_type": "_conflict",
     "geographic_level": "_subcontinent"
   },
@@ -946,17 +880,6 @@
     "geographic_level": "_neighborhood"
   },
   {
-    "source_row": 513,
-    "image_name": "53.jpg",
-    "question": "Which route covers the most southern part of the map?",
-    "correct_answer": "Pink",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional', 'Comparative']",
-    "map_type": "_network",
-    "geographic_level": "_neighborhood"
-  },
-  {
     "source_row": 514,
     "image_name": "53.jpg",
     "question": "What route color represents Heather Baker?",
@@ -1206,17 +1129,6 @@
     "answer_type": "Single Entity",
     "ability_level": "L1",
     "question_type": "['Visual']",
-    "map_type": "_cartogram",
-    "geographic_level": "_world"
-  },
-  {
-    "source_row": 658,
-    "image_name": "69.png",
-    "question": "Which continent appears most distorted compared to its true geographical size",
-    "correct_answer": "Asia",
-    "answer_type": "Single Entity",
-    "ability_level": "L2",
-    "question_type": "['Visual', 'Comparative']",
     "map_type": "_cartogram",
     "geographic_level": "_world"
   },
@@ -1514,17 +1426,6 @@
     "answer_type": "Single Entity",
     "ability_level": "L4",
     "question_type": "['Visual', 'Comparative']",
-    "map_type": "_multiple",
-    "geographic_level": "_world"
-  },
-  {
-    "source_row": 804,
-    "image_name": "83.jpg",
-    "question": "In the population 2010 map, which South American country is largest?",
-    "correct_answer": "Brazil",
-    "answer_type": "Single Entity",
-    "ability_level": "L2",
-    "question_type": "['Positional', 'Comparative']",
     "map_type": "_multiple",
     "geographic_level": "_world"
   },
@@ -1914,17 +1815,6 @@
     "geographic_level": "_continent"
   },
   {
-    "source_row": 1131,
-    "image_name": "117.png",
-    "question": "What state is the yellow and pink section in?",
-    "correct_answer": "Louisiana",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Visual']",
-    "map_type": "_conflict",
-    "geographic_level": "_continent"
-  },
-  {
     "source_row": 1132,
     "image_name": "117.png",
     "question": "How many cities are in the red?",
@@ -1934,17 +1824,6 @@
     "question_type": "['Visual']",
     "map_type": "_conflict",
     "geographic_level": "_continent"
-  },
-  {
-    "source_row": 1220,
-    "image_name": "127.png",
-    "question": "Based only on the image, which African country has the highest population densit?",
-    "correct_answer": "somaliland",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Comparative']",
-    "map_type": "_choropleth",
-    "geographic_level": "_world"
   },
   {
     "source_row": 1221,
@@ -2079,17 +1958,6 @@
     "geographic_level": "_world"
   },
   {
-    "source_row": 1243,
-    "image_name": "129.png",
-    "question": "Which language is spoken in the country directly west of India?",
-    "correct_answer": "Arabic",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional']",
-    "map_type": "_choropleth",
-    "geographic_level": "_world"
-  },
-  {
     "source_row": 1244,
     "image_name": "129.png",
     "question": "Which language is spoken in the region colored yellow?",
@@ -2097,17 +1965,6 @@
     "answer_type": "Single Entity",
     "ability_level": "L0",
     "question_type": "['Visual']",
-    "map_type": "_choropleth",
-    "geographic_level": "_world"
-  },
-  {
-    "source_row": 1245,
-    "image_name": "129.png",
-    "question": "Which language is spoken in the country directly north of Spain?",
-    "correct_answer": "French",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional']",
     "map_type": "_choropleth",
     "geographic_level": "_world"
   },
@@ -2196,17 +2053,6 @@
     "answer_type": "Single Entity",
     "ability_level": "L4",
     "question_type": "['Visual']",
-    "map_type": "_network",
-    "geographic_level": "_subcontinent"
-  },
-  {
-    "source_row": 1406,
-    "image_name": "146.jpg",
-    "question": "Between Banda Aceh and Jakarta which city lies closer to Kuala Lumpur, based on the migration route?",
-    "correct_answer": "Banda Aceh",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional']",
     "map_type": "_network",
     "geographic_level": "_subcontinent"
   },
@@ -2328,17 +2174,6 @@
     "answer_type": "Single Entity",
     "ability_level": "L0",
     "question_type": "['Visual']",
-    "map_type": "_choropleth",
-    "geographic_level": "_country"
-  },
-  {
-    "source_row": 1531,
-    "image_name": "159.jpg",
-    "question": "Which state is shown in yellow at the southernmost part of the mainland?",
-    "correct_answer": "Florida",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Visual', 'Positional']",
     "map_type": "_choropleth",
     "geographic_level": "_country"
   },
@@ -2530,17 +2365,6 @@
     "geographic_level": "_region"
   },
   {
-    "source_row": 1586,
-    "image_name": "165.webp",
-    "question": "Which U.S. state is located entirely in the Alaska Time Zone?",
-    "correct_answer": "Alaska",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional']",
-    "map_type": "_divisional",
-    "geographic_level": "_country"
-  },
-  {
     "source_row": 1587,
     "image_name": "165.webp",
     "question": "Which U.S. time zone is labeled as HAT on the map?",
@@ -2625,17 +2449,6 @@
     "answer_type": "Single Entity",
     "ability_level": "L4",
     "question_type": "['Other']",
-    "map_type": "_divisional",
-    "geographic_level": "_country"
-  },
-  {
-    "source_row": 1595,
-    "image_name": "165.webp",
-    "question": "Which mainland U.S. time zone lies immediately east of Mountain Time?",
-    "correct_answer": "CT or Central Time",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional']",
     "map_type": "_divisional",
     "geographic_level": "_country"
   },
@@ -2838,17 +2651,6 @@
     "geographic_level": "_world"
   },
   {
-    "source_row": 1662,
-    "image_name": "173.jpg",
-    "question": "Which principal city dot is shown on Italy’s western coast just north of Rome?",
-    "correct_answer": "Genoa",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Visual', 'Positional']",
-    "map_type": "_divisional",
-    "geographic_level": "_world"
-  },
-  {
     "source_row": 1663,
     "image_name": "173.jpg",
     "question": "What island nation in the Indian Ocean is marked with both an international airport and seaport?",
@@ -2921,17 +2723,6 @@
     "correct_answer": "Monrovia",
     "answer_type": "Single Entity",
     "ability_level": "L4",
-    "question_type": "['Positional']",
-    "map_type": "_divisional",
-    "geographic_level": "_world"
-  },
-  {
-    "source_row": 1670,
-    "image_name": "173.jpg",
-    "question": "Name the seaport icon on Japan’s southernmost main island, Kyushu?",
-    "correct_answer": "Nagasaki",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
     "question_type": "['Positional']",
     "map_type": "_divisional",
     "geographic_level": "_world"
@@ -3234,17 +3025,6 @@
     "geographic_level": "_region"
   },
   {
-    "source_row": 1748,
-    "image_name": "181.png",
-    "question": "Compared with the main storm, the area above Cuba shows mostly what cloud‑top colours?",
-    "correct_answer": "Grey",
-    "answer_type": "Single Entity",
-    "ability_level": "L2",
-    "question_type": "['Positional']",
-    "map_type": "_isopleth",
-    "geographic_level": "_region"
-  },
-  {
     "source_row": 1749,
     "image_name": "181.png",
     "question": "The elongated cloud shield west of the core displays streaks running roughly which direction?",
@@ -3296,17 +3076,6 @@
     "answer_type": "Single Entity",
     "ability_level": "L3",
     "question_type": "['Positional', 'Comparative']",
-    "map_type": "_isopleth",
-    "geographic_level": "_region"
-  },
-  {
-    "source_row": 1774,
-    "image_name": "184.jpg",
-    "question": "What U.S. coastline (state) appears farthest east in the frame?",
-    "correct_answer": "Florida",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Visual', 'Positional', 'Comparative']",
     "map_type": "_isopleth",
     "geographic_level": "_region"
   },
@@ -3417,17 +3186,6 @@
     "answer_type": "Single Entity",
     "ability_level": "L3",
     "question_type": "['Visual', 'Positional']",
-    "map_type": "_divisional",
-    "geographic_level": "_continent"
-  },
-  {
-    "source_row": 1785,
-    "image_name": "185.jpg",
-    "question": "Which large European country has internal divisions that are all roughly rectangular",
-    "correct_answer": "Ukraine",
-    "answer_type": "Single Entity",
-    "ability_level": "L2",
-    "question_type": "['Comparative']",
     "map_type": "_divisional",
     "geographic_level": "_continent"
   },
@@ -3762,17 +3520,6 @@
     "geographic_level": "_continent"
   },
   {
-    "source_row": 1965,
-    "image_name": "203.png",
-    "question": "What island northeast of Great Britain contains a single subdivision flag with a red cross on white?",
-    "correct_answer": "Faroe Islands",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Visual', 'Positional']",
-    "map_type": "_divisional",
-    "geographic_level": "_continent"
-  },
-  {
     "source_row": 1966,
     "image_name": "203.png",
     "question": "What flag with a red lion appears repeatedly in central Europe?",
@@ -3861,17 +3608,6 @@
     "geographic_level": "_continent"
   },
   {
-    "source_row": 2082,
-    "image_name": "215.png",
-    "question": "Which region shows the highest concentration of dark orange/red grid cells?",
-    "correct_answer": "Eastern seaboard or Midwest",
-    "answer_type": "Single Entity",
-    "ability_level": "L2",
-    "question_type": "['Visual', 'Comparative']",
-    "map_type": "_divisional",
-    "geographic_level": "_country"
-  },
-  {
     "source_row": 2083,
     "image_name": "215.png",
     "question": "How many grouping options are available in the sidebar under \"Person\" category?",
@@ -3890,17 +3626,6 @@
     "answer_type": "Single Entity",
     "ability_level": "L4",
     "question_type": "['Visual', 'Positional', 'Comparative']",
-    "map_type": "_divisional",
-    "geographic_level": "_country"
-  },
-  {
-    "source_row": 2085,
-    "image_name": "215.png",
-    "question": "What percentage of grid cells appear as white/empty spaces?",
-    "correct_answer": "15-20%",
-    "answer_type": "Single Entity",
-    "ability_level": "L2",
-    "question_type": "['Visual']",
     "map_type": "_divisional",
     "geographic_level": "_country"
   },
@@ -4191,17 +3916,6 @@
     "geographic_level": "_world"
   },
   {
-    "source_row": 2290,
-    "image_name": "236.png",
-    "question": "Which state shows the earliest peak fall foliage (dark red coloration) on October 14?",
-    "correct_answer": "Maine",
-    "answer_type": "Single Entity",
-    "ability_level": "L2",
-    "question_type": "['Visual']",
-    "map_type": "_multiple",
-    "geographic_level": "_country"
-  },
-  {
     "source_row": 2291,
     "image_name": "236.png",
     "question": "On October 14, which geographic formation roughly marks the boundary between \"No change\" and \"Minima",
@@ -4253,17 +3967,6 @@
     "answer_type": "Single Entity",
     "ability_level": "L3",
     "question_type": "['Positional']",
-    "map_type": "_multiple",
-    "geographic_level": "_country"
-  },
-  {
-    "source_row": 2296,
-    "image_name": "236.png",
-    "question": "Which state exhibits a \"leapfrog\" pattern where southern portions show more advanced foliage stages",
-    "correct_answer": "California",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Visual', 'Positional', 'Comparative']",
     "map_type": "_multiple",
     "geographic_level": "_country"
   },
@@ -4466,17 +4169,6 @@
     "geographic_level": "_subcontinent"
   },
   {
-    "source_row": 2387,
-    "image_name": "246.jpg",
-    "question": "which place do you find the highest density of death and disapperance of migrants in 2023?",
-    "correct_answer": "Tunisia",
-    "answer_type": "Single Entity",
-    "ability_level": "L2",
-    "question_type": "['Comparative']",
-    "map_type": "_multiple",
-    "geographic_level": "_subcontinent"
-  },
-  {
     "source_row": 2388,
     "image_name": "246.jpg",
     "question": "Does Tummo have lowest deaths/disappearances",
@@ -4653,17 +4345,6 @@
     "geographic_level": "_state"
   },
   {
-    "source_row": 2464,
-    "image_name": "254.jpeg",
-    "question": "What is the only city marked within the Balinese ethnic region?",
-    "correct_answer": "Bali",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Visual', 'Positional']",
-    "map_type": "_isopleth",
-    "geographic_level": "_state"
-  },
-  {
     "source_row": 2465,
     "image_name": "254.jpeg",
     "question": "Which ethnic group occupies the island of Madura?",
@@ -4682,17 +4363,6 @@
     "answer_type": "Single Entity",
     "ability_level": "L3",
     "question_type": "['Positional', 'Comparative']",
-    "map_type": "_isopleth",
-    "geographic_level": "_state"
-  },
-  {
-    "source_row": 2467,
-    "image_name": "254.jpeg",
-    "question": "What body of water lies to the north of the Javanese region?",
-    "correct_answer": "Java Sea",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional']",
     "map_type": "_isopleth",
     "geographic_level": "_state"
   },
@@ -5379,17 +5049,6 @@
     "geographic_level": "_country"
   },
   {
-    "source_row": 2657,
-    "image_name": "273.png",
-    "question": "Which country is present in the south of the map?",
-    "correct_answer": "none",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional']",
-    "map_type": "_conflict",
-    "geographic_level": "_country"
-  },
-  {
     "source_row": 2658,
     "image_name": "273.png",
     "question": "Which point is farthest from kassala",
@@ -5456,32 +5115,10 @@
     "geographic_level": "_country"
   },
   {
-    "source_row": 2664,
-    "image_name": "274.png",
-    "question": "Which district borders Egypt?",
-    "correct_answer": "AL BUTNAN",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional']",
-    "map_type": "_marker",
-    "geographic_level": "_country"
-  },
-  {
     "source_row": 2665,
     "image_name": "274.png",
     "question": "Which Libyan district borders Tunisia",
     "correct_answer": "NUQAT AL KHAMS",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional']",
-    "map_type": "_marker",
-    "geographic_level": "_country"
-  },
-  {
-    "source_row": 2666,
-    "image_name": "274.png",
-    "question": "Which country lies to the south of Libya?",
-    "correct_answer": "Chad",
     "answer_type": "Single Entity",
     "ability_level": "L3",
     "question_type": "['Positional']",
@@ -5495,17 +5132,6 @@
     "correct_answer": "Al Jawf",
     "answer_type": "Single Entity",
     "ability_level": "L4",
-    "question_type": "['Positional']",
-    "map_type": "_marker",
-    "geographic_level": "_country"
-  },
-  {
-    "source_row": 2668,
-    "image_name": "274.png",
-    "question": "What district lies west of BENGHAZI?",
-    "correct_answer": "AJDABIYA",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
     "question_type": "['Positional']",
     "map_type": "_marker",
     "geographic_level": "_country"
@@ -5885,17 +5511,6 @@
     "geographic_level": "_country"
   },
   {
-    "source_row": 2721,
-    "image_name": "280.jpg",
-    "question": "Where does the trail breaks into two paths in Idaho?",
-    "correct_answer": "Idaho or Soda Springs",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional']",
-    "map_type": "_network",
-    "geographic_level": "_country"
-  },
-  {
     "source_row": 2722,
     "image_name": "280.jpg",
     "question": "What state/s does Tortoise Rock cover?",
@@ -6160,17 +5775,6 @@
     "geographic_level": "_subcontinent"
   },
   {
-    "source_row": 2867,
-    "image_name": "296.png",
-    "question": "Which country does the route go through from Istanbul to Minsk as shown in image?",
-    "correct_answer": "Russia",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Visual', 'Positional']",
-    "map_type": "_network",
-    "geographic_level": "_subcontinent"
-  },
-  {
     "source_row": 2868,
     "image_name": "296.png",
     "question": "Which country according to uploaded image has restricted air traffic ?",
@@ -6358,17 +5962,6 @@
     "geographic_level": "_country"
   },
   {
-    "source_row": 2932,
-    "image_name": "303.webp",
-    "question": "Which dialect region surrounds the Greater New York City dialect area?",
-    "correct_answer": "North",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Comparative']",
-    "map_type": "_isopleth",
-    "geographic_level": "_continent"
-  },
-  {
     "source_row": 2933,
     "image_name": "303.webp",
     "question": "Which dialect region has a transitional or anomalous zone marked in red along its western border?",
@@ -6376,17 +5969,6 @@
     "answer_type": "Single Entity",
     "ability_level": "L4",
     "question_type": "['Visual', 'Positional']",
-    "map_type": "_isopleth",
-    "geographic_level": "_continent"
-  },
-  {
-    "source_row": 2934,
-    "image_name": "303.webp",
-    "question": "What is the dialect region directly south of the North Central region?",
-    "correct_answer": "North",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional']",
     "map_type": "_isopleth",
     "geographic_level": "_continent"
   },
@@ -6441,17 +6023,6 @@
     "correct_answer": "South or West",
     "answer_type": "Single Entity",
     "ability_level": "L1",
-    "question_type": "['Other']",
-    "map_type": "_isopleth",
-    "geographic_level": "_continent"
-  },
-  {
-    "source_row": 2940,
-    "image_name": "303.webp",
-    "question": "In which part of the Map people speaking indigenous languages are there?",
-    "correct_answer": "South Western",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
     "question_type": "['Other']",
     "map_type": "_isopleth",
     "geographic_level": "_continent"
@@ -6563,17 +6134,6 @@
     "answer_type": "Single Entity",
     "ability_level": "L1",
     "question_type": "['Visual', 'Positional', 'Comparative']",
-    "map_type": "_choropleth",
-    "geographic_level": "_country"
-  },
-  {
-    "source_row": 2951,
-    "image_name": "304.webp",
-    "question": "What percentage of continental US states have Spanish as their second language?",
-    "correct_answer": "90",
-    "answer_type": "Single Entity",
-    "ability_level": "L2",
-    "question_type": "['Comparative']",
     "map_type": "_choropleth",
     "geographic_level": "_country"
   },
@@ -6827,17 +6387,6 @@
     "answer_type": "Single Entity",
     "ability_level": "L4",
     "question_type": "['Visual', 'Comparative']",
-    "map_type": "_isopleth",
-    "geographic_level": "_world"
-  },
-  {
-    "source_row": 3015,
-    "image_name": "311.png",
-    "question": "What language family has a large patch in East Asia and a separate faint dot in the western U.S.?",
-    "correct_answer": "Sino-Tibetan",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional', 'Comparative']",
     "map_type": "_isopleth",
     "geographic_level": "_world"
   },
@@ -7348,17 +6897,6 @@
     "geographic_level": "_region"
   },
   {
-    "source_row": 3345,
-    "image_name": "345.jpg",
-    "question": "What U.S. state is almost entirely free of cloud cover in the image?",
-    "correct_answer": "Florida",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Other']",
-    "map_type": "_isopleth",
-    "geographic_level": "_region"
-  },
-  {
     "source_row": 3346,
     "image_name": "345.jpg",
     "question": "How many distinct spiral arms (cloud bands) can be visually counted around the core?",
@@ -7421,17 +6959,6 @@
     "answer_type": "Single Entity",
     "ability_level": "L4",
     "question_type": "['Other']",
-    "map_type": "_isopleth",
-    "geographic_level": "_region"
-  },
-  {
-    "source_row": 3352,
-    "image_name": "345.jpg",
-    "question": "Which land area marks the furthest eastern reach of the storm’s high-altitude outflow visible in the",
-    "correct_answer": "Florida",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Visual', 'Positional', 'Comparative']",
     "map_type": "_isopleth",
     "geographic_level": "_region"
   },
@@ -7590,17 +7117,6 @@
     "geographic_level": "_country"
   },
   {
-    "source_row": 3524,
-    "image_name": "363.jpg",
-    "question": "what county lies in between kwale and kilifi ?",
-    "correct_answer": "Mombasa",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional']",
-    "map_type": "_divisional",
-    "geographic_level": "_country"
-  },
-  {
     "source_row": 3525,
     "image_name": "363.jpg",
     "question": "Name counties adjacent to Tata Taveta that are not present in investigation region ?",
@@ -7722,17 +7238,6 @@
     "geographic_level": "_world"
   },
   {
-    "source_row": 3648,
-    "image_name": "375.png",
-    "question": "Which country in North America is shaded with the darkest blue?",
-    "correct_answer": "Canada",
-    "answer_type": "Single Entity",
-    "ability_level": "L2",
-    "question_type": "['Visual', 'Positional', 'Comparative']",
-    "map_type": "_choropleth",
-    "geographic_level": "_world"
-  },
-  {
     "source_row": 3649,
     "image_name": "375.png",
     "question": "Are any countries in Scandinavia shaded in blue?",
@@ -7806,17 +7311,6 @@
     "answer_type": "Single Entity",
     "ability_level": "L0",
     "question_type": "['Visual']",
-    "map_type": "_network",
-    "geographic_level": "_world"
-  },
-  {
-    "source_row": 3656,
-    "image_name": "376.jpg",
-    "question": "Which continent did humans migrate to after leaving Africa?",
-    "correct_answer": "Asia",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Other']",
     "map_type": "_network",
     "geographic_level": "_world"
   },
@@ -8162,17 +7656,6 @@
     "geographic_level": "_world"
   },
   {
-    "source_row": 4106,
-    "image_name": "421.png",
-    "question": "Which island country is above Australia, which is shaded pink?",
-    "correct_answer": "Papua New Guinea",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Visual', 'Positional']",
-    "map_type": "_choropleth",
-    "geographic_level": "_world"
-  },
-  {
     "source_row": 4107,
     "image_name": "421.png",
     "question": "what color represents countries with the highest amount of land sold?",
@@ -8327,17 +7810,6 @@
     "geographic_level": "_region"
   },
   {
-    "source_row": 4121,
-    "image_name": "423.png",
-    "question": "Which region in Africa had countries mostly in the “Over 100” IMR category?",
-    "correct_answer": "Sub-Saharan Africa",
-    "answer_type": "Single Entity",
-    "ability_level": "L2",
-    "question_type": "['Comparative']",
-    "map_type": "_choropleth",
-    "geographic_level": "_world"
-  },
-  {
     "source_row": 4122,
     "image_name": "423.png",
     "question": "What IMR category does Australia fall under based on the pattern?",
@@ -8448,28 +7920,6 @@
     "geographic_level": "_city"
   },
   {
-    "source_row": 4192,
-    "image_name": "430.jpg",
-    "question": "Name the landmark located farthest northeast on the Berlin map.",
-    "correct_answer": "Berlin Underworlds",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional', 'Comparative']",
-    "map_type": "_mixed",
-    "geographic_level": "_city"
-  },
-  {
-    "source_row": 4193,
-    "image_name": "430.jpg",
-    "question": "Name the landmark closest to the Brandenburg Gate.",
-    "correct_answer": "Reichstag Building",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Comparative']",
-    "map_type": "_mixed",
-    "geographic_level": "_city"
-  },
-  {
     "source_row": 4194,
     "image_name": "430.jpg",
     "question": "Count the number of museums listed in the legend.",
@@ -8488,17 +7938,6 @@
     "answer_type": "Single Entity",
     "ability_level": "L0",
     "question_type": "['Other']",
-    "map_type": "_mixed",
-    "geographic_level": "_city"
-  },
-  {
-    "source_row": 4196,
-    "image_name": "430.jpg",
-    "question": "Identify the southernmost landmark on the map.",
-    "correct_answer": "Tempodrom",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional']",
     "map_type": "_mixed",
     "geographic_level": "_city"
   },
@@ -8576,17 +8015,6 @@
     "answer_type": "Single Entity",
     "ability_level": "L0",
     "question_type": "['Visual']",
-    "map_type": "_choropleth",
-    "geographic_level": "_country"
-  },
-  {
-    "source_row": 4214,
-    "image_name": "432.png",
-    "question": "Which state has the highest range on the west coast?",
-    "correct_answer": "California",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional', 'Comparative']",
     "map_type": "_choropleth",
     "geographic_level": "_country"
   },
@@ -8712,17 +8140,6 @@
     "geographic_level": "_country"
   },
   {
-    "source_row": 4226,
-    "image_name": "433.jpg",
-    "question": "What red map trends can be seen for Alaska?",
-    "correct_answer": "none",
-    "answer_type": "Single Entity",
-    "ability_level": "L2",
-    "question_type": "['Visual']",
-    "map_type": "_multiple",
-    "geographic_level": "_country"
-  },
-  {
     "source_row": 4227,
     "image_name": "433.jpg",
     "question": "Is Florida is a deep shade of magenta in the first map or a deepshade of magenta in the second map?",
@@ -8767,15 +8184,59 @@
     "geographic_level": "_country"
   },
   {
-    "source_row": 4261,
-    "image_name": "437.jpg",
-    "question": "Boston common falls under which grid?",
-    "correct_answer": "L5",
-    "answer_type": "Single Entity",
+    "source_row": 4252,
+    "image_name": "436.jpg",
+    "question": "Which South American country(s) has highest number of cases?",
+    "correct_answer": "Chile, Peru",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional', 'Comparative']",
+    "map_type": "_choropleth",
+    "geographic_level": "_world"
+  },
+  {
+    "source_row": 4253,
+    "image_name": "436.jpg",
+    "question": "Which South American country(s) has second lowest number of cases?",
+    "correct_answer": "French Guiana, Guyana, Bolivia, Paraguay",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional', 'Comparative']",
+    "map_type": "_choropleth",
+    "geographic_level": "_world"
+  },
+  {
+    "source_row": 4254,
+    "image_name": "436.jpg",
+    "question": "Which country(s) on the African continent had the highest number of cases?",
+    "correct_answer": "South Africa, Algeria",
+    "answer_type": "Ranking",
     "ability_level": "L3",
     "question_type": "['Comparative']",
-    "map_type": "_mixed",
-    "geographic_level": "_city"
+    "map_type": "_choropleth",
+    "geographic_level": "_world"
+  },
+  {
+    "source_row": 4255,
+    "image_name": "436.jpg",
+    "question": "Which country(s) in Europe has least cases?",
+    "correct_answer": "France, Ukraine",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Comparative']",
+    "map_type": "_choropleth",
+    "geographic_level": "_world"
+  },
+  {
+    "source_row": 4257,
+    "image_name": "436.jpg",
+    "question": "Which country(s) in the Middle East has the highest cases?",
+    "correct_answer": "Saudi Arabia, Iraq",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional', 'Comparative']",
+    "map_type": "_choropleth",
+    "geographic_level": "_world"
   },
   {
     "source_row": 4262,
@@ -8800,28 +8261,6 @@
     "geographic_level": "_city"
   },
   {
-    "source_row": 4264,
-    "image_name": "437.jpg",
-    "question": "Which area is directly south of finance dist?",
-    "correct_answer": "Fort Point",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional']",
-    "map_type": "_mixed",
-    "geographic_level": "_city"
-  },
-  {
-    "source_row": 4265,
-    "image_name": "437.jpg",
-    "question": "what grid does tufts medical center falls?",
-    "correct_answer": "K3",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional']",
-    "map_type": "_mixed",
-    "geographic_level": "_city"
-  },
-  {
     "source_row": 4266,
     "image_name": "437.jpg",
     "question": "Which bridge connectes financial dist to fort point which is not in yellow colour?",
@@ -8840,17 +8279,6 @@
     "answer_type": "Single Entity",
     "ability_level": "L1",
     "question_type": "['Positional']",
-    "map_type": "_mixed",
-    "geographic_level": "_city"
-  },
-  {
-    "source_row": 4268,
-    "image_name": "437.jpg",
-    "question": "Name of the red building which is next to the public gardens?",
-    "correct_answer": "newbury",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Visual']",
     "map_type": "_mixed",
     "geographic_level": "_city"
   },
@@ -9735,17 +9163,6 @@
     "geographic_level": "_region"
   },
   {
-    "source_row": 4561,
-    "image_name": "464.jpeg",
-    "question": "Which direction from Johnson Center is the closest hospital in?",
-    "correct_answer": "North East",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional', 'Comparative']",
-    "map_type": "_marker",
-    "geographic_level": "_region"
-  },
-  {
     "source_row": 4562,
     "image_name": "464.jpeg",
     "question": "How many hospitals are there in the cluster, in a 5 mile radius to the center of the cluster?",
@@ -9922,17 +9339,6 @@
     "geographic_level": "_continent"
   },
   {
-    "source_row": 4608,
-    "image_name": "469.webp",
-    "question": "Which capital city lies on the border between Central and Eastern time zones?",
-    "correct_answer": "Warsaw",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional']",
-    "map_type": "_divisional",
-    "geographic_level": "_continent"
-  },
-  {
     "source_row": 4609,
     "image_name": "469.webp",
     "question": "Are Italy and Germany in the same time zone?",
@@ -9973,17 +9379,6 @@
     "answer_type": "Single Entity",
     "ability_level": "L0",
     "question_type": "['Comparative']",
-    "map_type": "_divisional",
-    "geographic_level": "_continent"
-  },
-  {
-    "source_row": 4613,
-    "image_name": "469.webp",
-    "question": "Which direction does time progress (later hours) across the zones?",
-    "correct_answer": "west to east",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional']",
     "map_type": "_divisional",
     "geographic_level": "_continent"
   },
@@ -10083,17 +9478,6 @@
     "answer_type": "Counting",
     "ability_level": "L2",
     "question_type": "['Other']",
-    "map_type": "_divisional",
-    "geographic_level": "_continent"
-  },
-  {
-    "source_row": 4623,
-    "image_name": "470.png",
-    "question": "Which countries colored in purple share a land border with a green colored country?",
-    "correct_answer": "Belarus",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Visual', 'Positional']",
     "map_type": "_divisional",
     "geographic_level": "_continent"
   },
@@ -10318,6 +9702,28 @@
     "geographic_level": "_continent"
   },
   {
+    "source_row": 4645,
+    "image_name": "473.jpg",
+    "question": "Based on the map, which state(s) has the lowest population density?",
+    "correct_answer": "Wyoming, Montana, North Dakota",
+    "answer_type": "Ranking",
+    "ability_level": "L2",
+    "question_type": "['Comparative']",
+    "map_type": "_choropleth",
+    "geographic_level": "_country"
+  },
+  {
+    "source_row": 4647,
+    "image_name": "473.jpg",
+    "question": "Based on the map, which state(s) bordering Canada has lowest population density",
+    "correct_answer": "Wyoming, North Dakota",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional', 'Comparative']",
+    "map_type": "_choropleth",
+    "geographic_level": "_country"
+  },
+  {
     "source_row": 4682,
     "image_name": "477.jpg",
     "question": "What are the countries in Europe are above state  Fragility index of 3+?",
@@ -10505,17 +9911,6 @@
     "geographic_level": "_world"
   },
   {
-    "source_row": 4719,
-    "image_name": "480.jpg",
-    "question": "What is the most prevalent color in the Europe continent?",
-    "correct_answer": "High income: OECD and Upper middle income",
-    "answer_type": "Single Entity",
-    "ability_level": "L2",
-    "question_type": "['Visual', 'Comparative']",
-    "map_type": "_choropleth",
-    "geographic_level": "_world"
-  },
-  {
     "source_row": 4720,
     "image_name": "480.jpg",
     "question": "Is there any high-income country in the map with high income in South America?",
@@ -10681,17 +10076,6 @@
     "geographic_level": "_world"
   },
   {
-    "source_row": 4816,
-    "image_name": "490.png",
-    "question": "Which continent has the highest number of yellow-colored countries (signatory states)?",
-    "correct_answer": "Africa",
-    "answer_type": "Single Entity",
-    "ability_level": "L2",
-    "question_type": "['Comparative']",
-    "map_type": "_choropleth",
-    "geographic_level": "_world"
-  },
-  {
     "source_row": 4817,
     "image_name": "490.png",
     "question": "What is the ratification status of China?",
@@ -10787,17 +10171,6 @@
     "answer_type": "Single Entity",
     "ability_level": "L2",
     "question_type": "['Visual', 'Comparative']",
-    "map_type": "_choropleth",
-    "geographic_level": "_country"
-  },
-  {
-    "source_row": 4980,
-    "image_name": "507.jpg",
-    "question": "From this map, which of Jacksonville and Chicago has higher Not Hispanic_White population?",
-    "correct_answer": "Jacksonville",
-    "answer_type": "Single Entity",
-    "ability_level": "L2",
-    "question_type": "['Comparative']",
     "map_type": "_choropleth",
     "geographic_level": "_country"
   },
@@ -11055,17 +10428,6 @@
     "geographic_level": "_world"
   },
   {
-    "source_row": 5203,
-    "image_name": "528.png",
-    "question": "Country which shares border with both Kenya and Sudan?",
-    "correct_answer": "Ethiopia",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional']",
-    "map_type": "_choropleth",
-    "geographic_level": "_world"
-  },
-  {
     "source_row": 5204,
     "image_name": "528.png",
     "question": "name any two countries with same color in the image?",
@@ -11143,17 +10505,6 @@
     "geographic_level": "_city"
   },
   {
-    "source_row": 5221,
-    "image_name": "530.jpg",
-    "question": "Which number lies closest to the words “Pioneer Square” on the map?",
-    "correct_answer": "10",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional', 'Comparative']",
-    "map_type": "_mixed",
-    "geographic_level": "_city"
-  },
-  {
     "source_row": 5222,
     "image_name": "530.jpg",
     "question": "In the landmark list, what letter is assigned to Paramount Theater?",
@@ -11172,17 +10523,6 @@
     "answer_type": "Single Entity",
     "ability_level": "L1",
     "question_type": "['Visual']",
-    "map_type": "_mixed",
-    "geographic_level": "_city"
-  },
-  {
-    "source_row": 5224,
-    "image_name": "530.jpg",
-    "question": "What numbered attraction lies directly north of “Pike Place Market” on the map?",
-    "correct_answer": "20",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional']",
     "map_type": "_mixed",
     "geographic_level": "_city"
   },
@@ -11506,17 +10846,6 @@
     "geographic_level": "_world"
   },
   {
-    "source_row": 5402,
-    "image_name": "548.jpg",
-    "question": "What is the color of the country east of india and above bay of bengal before myanmar?",
-    "correct_answer": "White",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Visual', 'Positional']",
-    "map_type": "_multiple",
-    "geographic_level": "_world"
-  },
-  {
     "source_row": 5413,
     "image_name": "550.webp",
     "question": "Which direction did humans migrate after reaching Saudi Arabia that would be closest chronologically",
@@ -11688,17 +11017,6 @@
     "correct_answer": "Yes",
     "answer_type": "Boolean",
     "ability_level": "L1",
-    "question_type": "['Other']",
-    "map_type": "_divisional",
-    "geographic_level": "_world"
-  },
-  {
-    "source_row": 5440,
-    "image_name": "552.jpg",
-    "question": "number of countries whose UTC difference is not a whole number?",
-    "correct_answer": "10",
-    "answer_type": "Single Entity",
-    "ability_level": "L2",
     "question_type": "['Other']",
     "map_type": "_divisional",
     "geographic_level": "_world"
@@ -12041,17 +11359,6 @@
     "answer_type": "Boolean",
     "ability_level": "L1",
     "question_type": "['Other']",
-    "map_type": "_divisional",
-    "geographic_level": "_country"
-  },
-  {
-    "source_row": 5616,
-    "image_name": "363.jpg",
-    "question": "What is the county directly north of Kitui?",
-    "correct_answer": "Isiolo",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional']",
     "map_type": "_divisional",
     "geographic_level": "_country"
   },
@@ -12485,17 +11792,6 @@
     "geographic_level": "_city"
   },
   {
-    "source_row": 5990,
-    "image_name": "579.png",
-    "question": "which is the most convenient way to reach from courthouse to East Hills?",
-    "correct_answer": "Bus 1",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional', 'Comparative']",
-    "map_type": "_mixed",
-    "geographic_level": "_city"
-  },
-  {
     "source_row": 5991,
     "image_name": "579.png",
     "question": "In its trip, bus 6 crosses water bodies how many times?",
@@ -12738,17 +12034,6 @@
     "geographic_level": "_city"
   },
   {
-    "source_row": 6155,
-    "image_name": "585.jpg",
-    "question": "Of all the icons, which named attraction lies furthest west?",
-    "correct_answer": "Guinness Storehouse",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional', 'Comparative']",
-    "map_type": "_mixed",
-    "geographic_level": "_city"
-  },
-  {
     "source_row": 6156,
     "image_name": "585.jpg",
     "question": "Which park attraction denoted by letter “V” fills a large green rectangle?",
@@ -12767,17 +12052,6 @@
     "answer_type": "Single Entity",
     "ability_level": "L3",
     "question_type": "['Positional']",
-    "map_type": "_mixed",
-    "geographic_level": "_city"
-  },
-  {
-    "source_row": 6158,
-    "image_name": "585.jpg",
-    "question": "The ship museum Jeanie Johnston (Z) is moored on which bank of the Liffey?",
-    "correct_answer": "north",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Other']",
     "map_type": "_mixed",
     "geographic_level": "_city"
   },
@@ -12958,17 +12232,6 @@
     "geographic_level": "_country"
   },
   {
-    "source_row": 6185,
-    "image_name": "415.gif",
-    "question": "What is the name of the largest suburb in the map?",
-    "correct_answer": "Abermain",
-    "answer_type": "Single Entity",
-    "ability_level": "L2",
-    "question_type": "['Comparative']",
-    "map_type": "_divisional",
-    "geographic_level": "_country"
-  },
-  {
     "source_row": 6186,
     "image_name": "415.gif",
     "question": "How many suburbs in the color key have text written in the bracket alongside them?",
@@ -12976,17 +12239,6 @@
     "answer_type": "Counting",
     "ability_level": "L0",
     "question_type": "['Visual', 'Positional']",
-    "map_type": "_divisional",
-    "geographic_level": "_country"
-  },
-  {
-    "source_row": 6187,
-    "image_name": "415.gif",
-    "question": "What is the color of the suburb which is closest to new caledonia?",
-    "correct_answer": "Green",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Visual', 'Comparative']",
     "map_type": "_divisional",
     "geographic_level": "_country"
   },
@@ -13200,17 +12452,6 @@
     "geographic_level": "_continent"
   },
   {
-    "source_row": 6237,
-    "image_name": "590.jpeg",
-    "question": "Which country has a higher life expectancy than all of its neighboring countries?",
-    "correct_answer": "Switzerland",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Comparative']",
-    "map_type": "_choropleth",
-    "geographic_level": "_continent"
-  },
-  {
     "source_row": 6238,
     "image_name": "590.jpeg",
     "question": "What is the only country in Western Europe with a life expectancy in the lowest range (72.3 - 79.2)?",
@@ -13396,28 +12637,6 @@
     "question_type": "['Visual']",
     "map_type": "_choropleth",
     "geographic_level": "_world"
-  },
-  {
-    "source_row": 6306,
-    "image_name": "422.jpg",
-    "question": "Starting in 6155, moving east and then slightly north, which postal area do you reach within the CED",
-    "correct_answer": "6108",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional']",
-    "map_type": "_divisional",
-    "geographic_level": "_region"
-  },
-  {
-    "source_row": 6307,
-    "image_name": "422.jpg",
-    "question": "Which postal area lies south of 6108 and north of 6112, forming a vertical connection?",
-    "correct_answer": "6110",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional']",
-    "map_type": "_divisional",
-    "geographic_level": "_region"
   },
   {
     "source_row": 6309,
@@ -13607,17 +12826,6 @@
     "geographic_level": "_country"
   },
   {
-    "source_row": 6395,
-    "image_name": "430.jpg",
-    "question": "Which numbered point of interest is located furthest to the north on this map?",
-    "correct_answer": "N",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional', 'Comparative']",
-    "map_type": "_mixed",
-    "geographic_level": "_city"
-  },
-  {
     "source_row": 6396,
     "image_name": "430.jpg",
     "question": "Which lettered point of interest is located furthest to the east on this map?",
@@ -13636,17 +12844,6 @@
     "answer_type": "Single Entity",
     "ability_level": "L4",
     "question_type": "['Visual', 'Comparative']",
-    "map_type": "_mixed",
-    "geographic_level": "_city"
-  },
-  {
-    "source_row": 6398,
-    "image_name": "430.jpg",
-    "question": "Which lettered point of interest is located in the northwestern quadrant of the mapped area?",
-    "correct_answer": "A",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional']",
     "map_type": "_mixed",
     "geographic_level": "_city"
   },
@@ -13691,17 +12888,6 @@
     "answer_type": "Boolean",
     "ability_level": "L4",
     "question_type": "['Positional']",
-    "map_type": "_mixed",
-    "geographic_level": "_city"
-  },
-  {
-    "source_row": 6403,
-    "image_name": "430.jpg",
-    "question": "Which lettered point of interest is located furthest to the south on this map?",
-    "correct_answer": "D",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional', 'Comparative']",
     "map_type": "_mixed",
     "geographic_level": "_city"
   },
@@ -13761,17 +12947,6 @@
     "geographic_level": "_country"
   },
   {
-    "source_row": 6426,
-    "image_name": "432.png",
-    "question": "Entirely surrounded, 37-57 shade state?",
-    "correct_answer": "Tennessee",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Visual', 'Positional']",
-    "map_type": "_choropleth",
-    "geographic_level": "_country"
-  },
-  {
     "source_row": 6427,
     "image_name": "432.png",
     "question": "Non-contiguous, 1-30 shade state?",
@@ -13816,34 +12991,12 @@
     "geographic_level": "_country"
   },
   {
-    "source_row": 6441,
-    "image_name": "433.jpg",
-    "question": "Which state is directly west of the heavily red Midwest cluster?",
-    "correct_answer": "Nebraska",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Visual', 'Positional']",
-    "map_type": "_multiple",
-    "geographic_level": "_country"
-  },
-  {
     "source_row": 6443,
     "image_name": "433.jpg",
     "question": "Which coastal region shows lighter blue counties north of Georgia?",
     "correct_answer": "South Carolina",
     "answer_type": "Single Entity",
     "ability_level": "L4",
-    "question_type": "['Visual', 'Positional', 'Comparative']",
-    "map_type": "_multiple",
-    "geographic_level": "_country"
-  },
-  {
-    "source_row": 6445,
-    "image_name": "433.jpg",
-    "question": "What western state has the most blue counties overall?",
-    "correct_answer": "California",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
     "question_type": "['Visual', 'Positional', 'Comparative']",
     "map_type": "_multiple",
     "geographic_level": "_country"
@@ -13909,17 +13062,6 @@
     "question": "What colors are the subway lines that goes through North Station?",
     "correct_answer": "Green, Orange",
     "answer_type": "Listing",
-    "ability_level": "L3",
-    "question_type": "['Visual', 'Positional']",
-    "map_type": "_mixed",
-    "geographic_level": "_city"
-  },
-  {
-    "source_row": 6472,
-    "image_name": "437.jpg",
-    "question": "Which station connects directly to South Station on the Red Line?",
-    "correct_answer": "Downtown Crossing",
-    "answer_type": "Single Entity",
     "ability_level": "L3",
     "question_type": "['Visual', 'Positional']",
     "map_type": "_mixed",
@@ -14124,17 +13266,6 @@
     "geographic_level": "_region"
   },
   {
-    "source_row": 6518,
-    "image_name": "596.jpg",
-    "question": "Which shaded region first reaches the Pacific coast just north of San Francisco?",
-    "correct_answer": "Marin County",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional', 'Comparative']",
-    "map_type": "_divisional",
-    "geographic_level": "_region"
-  },
-  {
     "source_row": 6519,
     "image_name": "596.jpg",
     "question": "Which polygon appears to form a near-right triangle southeast of San Joaquin?",
@@ -14150,17 +13281,6 @@
     "image_name": "596.jpg",
     "question": "Which shaded county does not border any body of water?",
     "correct_answer": "Stanislaus",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional']",
-    "map_type": "_divisional",
-    "geographic_level": "_region"
-  },
-  {
-    "source_row": 6521,
-    "image_name": "596.jpg",
-    "question": "Which county’s boundary touches Santa Cruz County but does not include Santa Cruz itself?",
-    "correct_answer": "Santa Clara",
     "answer_type": "Single Entity",
     "ability_level": "L3",
     "question_type": "['Positional']",
@@ -14311,17 +13431,6 @@
     "geographic_level": "_region"
   },
   {
-    "source_row": 6541,
-    "image_name": "449.jpg",
-    "question": "Which division extends farthest west on the map?",
-    "correct_answer": "3",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional', 'Comparative']",
-    "map_type": "_divisional",
-    "geographic_level": "_region"
-  },
-  {
     "source_row": 6542,
     "image_name": "449.jpg",
     "question": "Which division borders the most other divisions?",
@@ -14417,17 +13526,6 @@
     "answer_type": "Single Entity",
     "ability_level": "L1",
     "question_type": "['Visual']",
-    "map_type": "_divisional",
-    "geographic_level": "_region"
-  },
-  {
-    "source_row": 6560,
-    "image_name": "598.jpg",
-    "question": "Which plot has an ID ending in “003” north of the rail spur?",
-    "correct_answer": "090010214003",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional']",
     "map_type": "_divisional",
     "geographic_level": "_region"
   },
@@ -14619,17 +13717,6 @@
     "geographic_level": "_world"
   },
   {
-    "source_row": 6623,
-    "image_name": "450.png",
-    "question": "Which country with a large increase borders Pakistan?",
-    "correct_answer": "India",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional', 'Comparative']",
-    "map_type": "_choropleth",
-    "geographic_level": "_world"
-  },
-  {
     "source_row": 6624,
     "image_name": "450.png",
     "question": "Does Germany show any significant change in activity?",
@@ -14674,17 +13761,6 @@
     "geographic_level": "_country"
   },
   {
-    "source_row": 6648,
-    "image_name": "457.jpg",
-    "question": "Which region is wider? Deserts or Eastern plateau?",
-    "correct_answer": "Eastern plateau",
-    "answer_type": "Single Entity",
-    "ability_level": "L2",
-    "question_type": "['Positional']",
-    "map_type": "_isopleth",
-    "geographic_level": "_country"
-  },
-  {
     "source_row": 6649,
     "image_name": "457.jpg",
     "question": "Which physiographic zone is located to the immediate south of the Deccan plateau?",
@@ -14701,17 +13777,6 @@
     "question": "How many regions share the national border?",
     "correct_answer": "6",
     "answer_type": "Counting",
-    "ability_level": "L3",
-    "question_type": "['Positional']",
-    "map_type": "_isopleth",
-    "geographic_level": "_country"
-  },
-  {
-    "source_row": 6651,
-    "image_name": "457.jpg",
-    "question": "Which physiographic zone is located to the immediate south of the Deccan plateau?",
-    "correct_answer": "Eastern plateau",
-    "answer_type": "Single Entity",
     "ability_level": "L3",
     "question_type": "['Positional']",
     "map_type": "_isopleth",
@@ -15158,17 +14223,6 @@
     "geographic_level": "_continent"
   },
   {
-    "source_row": 6799,
-    "image_name": "469.webp",
-    "question": "what is the name of the bottom-most region colored blue?",
-    "correct_answer": "Athens",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Visual']",
-    "map_type": "_divisional",
-    "geographic_level": "_continent"
-  },
-  {
     "source_row": 6800,
     "image_name": "469.webp",
     "question": "which time zone has an isolated country?",
@@ -15290,17 +14344,6 @@
     "geographic_level": "_continent"
   },
   {
-    "source_row": 6811,
-    "image_name": "471.jpg",
-    "question": "Name the country near Armenia boader with pink time zone in map",
-    "correct_answer": "Turkey",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Visual', 'Positional']",
-    "map_type": "_divisional",
-    "geographic_level": "_continent"
-  },
-  {
     "source_row": 6812,
     "image_name": "471.jpg",
     "question": "Count the number of country mark in the map which is in pink timezone",
@@ -15367,17 +14410,6 @@
     "geographic_level": "_continent"
   },
   {
-    "source_row": 6820,
-    "image_name": "472.png",
-    "question": "what is the least number of countries i need to cross to go from spain to norway by . Give Directions",
-    "correct_answer": "5",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional', 'Comparative']",
-    "map_type": "_divisional",
-    "geographic_level": "_continent"
-  },
-  {
     "source_row": 6821,
     "image_name": "472.png",
     "question": "Group countries by color (each color = one time zone) and identify which color has the least country",
@@ -15396,17 +14428,6 @@
     "answer_type": "Counting",
     "ability_level": "L3",
     "question_type": "['Visual']",
-    "map_type": "_divisional",
-    "geographic_level": "_continent"
-  },
-  {
-    "source_row": 6823,
-    "image_name": "472.png",
-    "question": "Lets consider one grid to be 1000Mi. How many miles and which direction is St Petersburg to London",
-    "correct_answer": "2000 Miles",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional']",
     "map_type": "_divisional",
     "geographic_level": "_continent"
   },
@@ -15895,6 +14916,17 @@
     "geographic_level": "_world"
   },
   {
+    "source_row": 7070,
+    "image_name": "494.jpg",
+    "question": "Which section is in the center of the top seating deck?",
+    "correct_answer": "505,506",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Visual', 'Positional', 'Comparative']",
+    "map_type": "_layout",
+    "geographic_level": "_building"
+  },
+  {
     "source_row": 7176,
     "image_name": "611.jpg",
     "question": "colours representing maximum inequality",
@@ -16115,17 +15147,6 @@
     "geographic_level": "_city"
   },
   {
-    "source_row": 7233,
-    "image_name": "614.jpg",
-    "question": "Which attraction is located at the midpoint between the Residenz and the English Garden?",
-    "correct_answer": "Odeonsplatz or 10",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional']",
-    "map_type": "_mixed",
-    "geographic_level": "_city"
-  },
-  {
     "source_row": 7234,
     "image_name": "614.jpg",
     "question": "Identify the restaurant or pub that is closest to the Bavarian State Opera.",
@@ -16319,17 +15340,6 @@
     "correct_answer": "Yes",
     "answer_type": "Boolean",
     "ability_level": "L0",
-    "question_type": "['Positional']",
-    "map_type": "_divisional",
-    "geographic_level": "_country"
-  },
-  {
-    "source_row": 7422,
-    "image_name": "521.jpg",
-    "question": "What body of water is located north of Brandenburg and Pomerania?",
-    "correct_answer": "Baltic Sea.",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
     "question_type": "['Positional']",
     "map_type": "_divisional",
     "geographic_level": "_country"
@@ -16577,17 +15587,6 @@
     "geographic_level": "_country"
   },
   {
-    "source_row": 7585,
-    "image_name": "536.jpg",
-    "question": "FL has 9 more elctoral votes than which state?",
-    "correct_answer": "PA",
-    "answer_type": "Single Entity",
-    "ability_level": "L2",
-    "question_type": "['Comparative']",
-    "map_type": "_cartogram",
-    "geographic_level": "_country"
-  },
-  {
     "source_row": 7586,
     "image_name": "536.jpg",
     "question": "Biggest Romney state?",
@@ -16617,17 +15616,6 @@
     "answer_type": "Counting",
     "ability_level": "L1",
     "question_type": "['Other']",
-    "map_type": "_cartogram",
-    "geographic_level": "_country"
-  },
-  {
-    "source_row": 7589,
-    "image_name": "536.jpg",
-    "question": "sizewise who seems to be the biggest on the northern side of north america?",
-    "correct_answer": "NY",
-    "answer_type": "Single Entity",
-    "ability_level": "L2",
-    "question_type": "['Positional', 'Comparative']",
     "map_type": "_cartogram",
     "geographic_level": "_country"
   },
@@ -16694,17 +15682,6 @@
     "answer_type": "Single Entity",
     "ability_level": "L1",
     "question_type": "['Other']",
-    "map_type": "_choropleth",
-    "geographic_level": "_country"
-  },
-  {
-    "source_row": 7685,
-    "image_name": "544.jpg",
-    "question": "Which territory borders four other territories?",
-    "correct_answer": "Wyoming Territory",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional']",
     "map_type": "_choropleth",
     "geographic_level": "_country"
   },
@@ -16841,17 +15818,6 @@
     "geographic_level": "_world"
   },
   {
-    "source_row": 7736,
-    "image_name": "548.jpg",
-    "question": "what part of China does 10-30% lie in majority according to map ?",
-    "correct_answer": "South-Eastern",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Other']",
-    "map_type": "_multiple",
-    "geographic_level": "_world"
-  },
-  {
     "source_row": 7737,
     "image_name": "548.jpg",
     "question": "which continent among Asia and Europe seems to have less degradation according to map ?",
@@ -16859,28 +15825,6 @@
     "answer_type": "Single Entity",
     "ability_level": "L2",
     "question_type": "['Comparative']",
-    "map_type": "_multiple",
-    "geographic_level": "_world"
-  },
-  {
-    "source_row": 7738,
-    "image_name": "548.jpg",
-    "question": "which continent seems to have less degradation according to map ?",
-    "correct_answer": "Africa",
-    "answer_type": "Single Entity",
-    "ability_level": "L2",
-    "question_type": "['Comparative']",
-    "map_type": "_multiple",
-    "geographic_level": "_world"
-  },
-  {
-    "source_row": 7739,
-    "image_name": "548.jpg",
-    "question": "what part of India seems to have degradation in range 10-30% according to map?",
-    "correct_answer": "North",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Other']",
     "map_type": "_multiple",
     "geographic_level": "_world"
   },
@@ -16896,43 +15840,10 @@
     "geographic_level": "_world"
   },
   {
-    "source_row": 7757,
-    "image_name": "550.webp",
-    "question": "Which region did humans reach after Africa?",
-    "correct_answer": "Middle East",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Other']",
-    "map_type": "_network",
-    "geographic_level": "_world"
-  },
-  {
-    "source_row": 7758,
-    "image_name": "550.webp",
-    "question": "Which ocean did early humans cross to reach Australia?",
-    "correct_answer": "Indian Ocean.",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional']",
-    "map_type": "_network",
-    "geographic_level": "_world"
-  },
-  {
     "source_row": 7759,
     "image_name": "550.webp",
     "question": "From where did humans migrate to Australia?",
     "correct_answer": "Southeast Asia.",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional']",
-    "map_type": "_network",
-    "geographic_level": "_world"
-  },
-  {
-    "source_row": 7760,
-    "image_name": "550.webp",
-    "question": "Through which region did humans move into East Asia?",
-    "correct_answer": "South Asia.",
     "answer_type": "Single Entity",
     "ability_level": "L3",
     "question_type": "['Positional']",
@@ -17600,45 +16511,12 @@
     "geographic_level": "_district"
   },
   {
-    "source_row": 7990,
-    "image_name": "634.gif",
-    "question": "Which school district borders both New Castle and Knightstown?",
-    "correct_answer": "C. A. Beard Memorial",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional']",
-    "map_type": "_divisional",
-    "geographic_level": "_district"
-  },
-  {
-    "source_row": 7991,
-    "image_name": "634.gif",
-    "question": "Which district is directly south of Greensburg Community Schools?",
-    "correct_answer": "South Decatur",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional']",
-    "map_type": "_divisional",
-    "geographic_level": "_district"
-  },
-  {
     "source_row": 7992,
     "image_name": "634.gif",
     "question": "Name a district that spans across both Tipton and Madison counties.",
     "correct_answer": "Elwood Community",
     "answer_type": "Single Entity",
     "ability_level": "L4",
-    "question_type": "['Positional']",
-    "map_type": "_divisional",
-    "geographic_level": "_district"
-  },
-  {
-    "source_row": 7993,
-    "image_name": "634.gif",
-    "question": "Which district is southeast of Franklin Community Schools?",
-    "correct_answer": "Nineveh-Hensley-Jackson",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
     "question_type": "['Positional']",
     "map_type": "_divisional",
     "geographic_level": "_district"
@@ -17651,17 +16529,6 @@
     "answer_type": "Listing",
     "ability_level": "L4",
     "question_type": "['Other']",
-    "map_type": "_divisional",
-    "geographic_level": "_district"
-  },
-  {
-    "source_row": 7995,
-    "image_name": "634.gif",
-    "question": "Which district lies directly north of Shelby Eastern Schools?",
-    "correct_answer": "Northwestern Consolidated",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional']",
     "map_type": "_divisional",
     "geographic_level": "_district"
   },
@@ -17875,17 +16742,6 @@
     "geographic_level": "_district"
   },
   {
-    "source_row": 8111,
-    "image_name": "647.jpg",
-    "question": "which uhc buidlding is farthest from White oaks Blvd street ?",
-    "correct_answer": "B or Physician's Office building",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Visual', 'Comparative']",
-    "map_type": "_layout",
-    "geographic_level": "_campus"
-  },
-  {
     "source_row": 8112,
     "image_name": "647.jpg",
     "question": "Which UHC Parking dosent have an associated UHC building ?",
@@ -17926,17 +16782,6 @@
     "answer_type": "Single Entity",
     "ability_level": "L1",
     "question_type": "['Other']",
-    "map_type": "_network",
-    "geographic_level": "_world"
-  },
-  {
-    "source_row": 8304,
-    "image_name": "668.jpg",
-    "question": "What is the most recent migration date shown?",
-    "correct_answer": "2500 years ago",
-    "answer_type": "Single Entity",
-    "ability_level": "L2",
-    "question_type": "['Visual', 'Comparative']",
     "map_type": "_network",
     "geographic_level": "_world"
   },
@@ -18106,17 +16951,6 @@
     "geographic_level": "_continent"
   },
   {
-    "source_row": 8439,
-    "image_name": "682.jpg",
-    "question": "Which direction does the thick black line generally follow when it crosses from Asia into Europe?",
-    "correct_answer": "Westward",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Visual', 'Positional']",
-    "map_type": "_isopleth",
-    "geographic_level": "_continent"
-  },
-  {
     "source_row": 8440,
     "image_name": "682.jpg",
     "question": "Which time span (kya) is associated with expansions marked by green shading around Central Asia?",
@@ -18150,17 +16984,6 @@
     "geographic_level": "_region"
   },
   {
-    "source_row": 8464,
-    "image_name": "685.jpg",
-    "question": "Which region is experiencing IFR conditions furthest from the Alaska mainland?",
-    "correct_answer": "South-central Gulf of Alaska",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Comparative']",
-    "map_type": "_isopleth",
-    "geographic_level": "_region"
-  },
-  {
     "source_row": 8465,
     "image_name": "685.jpg",
     "question": "How many separate IFR zones are outlined on this map?",
@@ -18168,17 +16991,6 @@
     "answer_type": "Counting",
     "ability_level": "L2",
     "question_type": "['Other']",
-    "map_type": "_isopleth",
-    "geographic_level": "_region"
-  },
-  {
-    "source_row": 8466,
-    "image_name": "685.jpg",
-    "question": "Which IFR zone appears to cover the largest geographic area?",
-    "correct_answer": "central Aleutians",
-    "answer_type": "Single Entity",
-    "ability_level": "L2",
-    "question_type": "['Visual', 'Comparative']",
     "map_type": "_isopleth",
     "geographic_level": "_region"
   },
@@ -18201,17 +17013,6 @@
     "answer_type": "Boolean",
     "ability_level": "L3",
     "question_type": "['Positional']",
-    "map_type": "_isopleth",
-    "geographic_level": "_region"
-  },
-  {
-    "source_row": 8469,
-    "image_name": "685.jpg",
-    "question": "What is the longitude range of the westernmost MVFR area?",
-    "correct_answer": "165°W–170°W",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional', 'Comparative']",
     "map_type": "_isopleth",
     "geographic_level": "_region"
   },
@@ -18293,17 +17094,6 @@
     "geographic_level": "_country"
   },
   {
-    "source_row": 8487,
-    "image_name": "687.jpg",
-    "question": "What coastal zone in Western Australia is mostly desert?",
-    "correct_answer": "Northwest coast",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional']",
-    "map_type": "_isopleth",
-    "geographic_level": "_country"
-  },
-  {
     "source_row": 8488,
     "image_name": "687.jpg",
     "question": "Which classification has the smallest coverage?",
@@ -18344,17 +17134,6 @@
     "answer_type": "Single Entity",
     "ability_level": "L0",
     "question_type": "['Visual', 'Comparative']",
-    "map_type": "_isopleth",
-    "geographic_level": "_country"
-  },
-  {
-    "source_row": 8492,
-    "image_name": "687.jpg",
-    "question": "Which coastal region has 'distinctly dry summer' climate?",
-    "correct_answer": "Southern coast near Adelaide",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Other']",
     "map_type": "_isopleth",
     "geographic_level": "_country"
   },
@@ -18487,17 +17266,6 @@
     "answer_type": "Listing",
     "ability_level": "L2",
     "question_type": "['Visual']",
-    "map_type": "_isopleth",
-    "geographic_level": "_country"
-  },
-  {
-    "source_row": 8505,
-    "image_name": "689.gif",
-    "question": "Which is the southernmost country which has a place with the last light frost date to be at June 24?",
-    "correct_answer": "Tajikistan",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Visual', 'Positional']",
     "map_type": "_isopleth",
     "geographic_level": "_country"
   },
@@ -18876,17 +17644,6 @@
     "geographic_level": "_county"
   },
   {
-    "source_row": 8680,
-    "image_name": "706.png",
-    "question": "Which K–5 school lies east of North High School, as indicated by the map labels?",
-    "correct_answer": "Elmwood K–5",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Visual', 'Positional', 'Comparative']",
-    "map_type": "_mixed",
-    "geographic_level": "_county"
-  },
-  {
     "source_row": 8681,
     "image_name": "706.png",
     "question": "Which K–6 zone completely encircles a small lake in its interior?",
@@ -19081,17 +17838,6 @@
     "answer_type": "Single Entity",
     "ability_level": "L3",
     "question_type": "['Positional']",
-    "map_type": "_multiple",
-    "geographic_level": "_country"
-  },
-  {
-    "source_row": 8780,
-    "image_name": "717.png",
-    "question": "In the left isopleth map, which color range is most prevalent in northwestern areas?",
-    "correct_answer": "Blue-green",
-    "answer_type": "Single Entity",
-    "ability_level": "L2",
-    "question_type": "['Visual', 'Positional', 'Comparative']",
     "map_type": "_multiple",
     "geographic_level": "_country"
   },
@@ -19525,6 +18271,17 @@
     "geographic_level": "_city"
   },
   {
+    "source_row": 8956,
+    "image_name": "736.png",
+    "question": "Which two states fall in the second highest range (50–494)?",
+    "correct_answer": "Florida, New York",
+    "answer_type": "Ranking",
+    "ability_level": "L2",
+    "question_type": "['Comparative']",
+    "map_type": "_choropleth",
+    "geographic_level": "_country"
+  },
+  {
     "source_row": 8964,
     "image_name": "737.jpg",
     "question": "How many stations have access to Railway stations?",
@@ -19807,17 +18564,6 @@
     "answer_type": "Counting",
     "ability_level": "L4",
     "question_type": "['Comparative']",
-    "map_type": "_network",
-    "geographic_level": "_city"
-  },
-  {
-    "source_row": 9050,
-    "image_name": "745.jpg",
-    "question": "what is the station number that comes after prakash nagar when going towards nagole?",
-    "correct_answer": "11",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Other']",
     "map_type": "_network",
     "geographic_level": "_city"
   },
@@ -20207,17 +18953,6 @@
     "geographic_level": "_country"
   },
   {
-    "source_row": 9212,
-    "image_name": "762.jpg",
-    "question": "Which state in the Southeast has most counties shaded beige?",
-    "correct_answer": "Mississippi",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional', 'Comparative']",
-    "map_type": "_choropleth",
-    "geographic_level": "_country"
-  },
-  {
     "source_row": 9213,
     "image_name": "762.jpg",
     "question": "Which state in the Midwest has mostly light colors and low SVI?",
@@ -20279,17 +19014,6 @@
     "correct_answer": "Deep purple",
     "answer_type": "Single Entity",
     "ability_level": "L0",
-    "question_type": "['Visual', 'Positional', 'Comparative']",
-    "map_type": "_choropleth",
-    "geographic_level": "_world"
-  },
-  {
-    "source_row": 9219,
-    "image_name": "763.png",
-    "question": "Which general area in North America appears mostly blue, indicating lower Average ED?",
-    "correct_answer": "Northern Canada or Alaska",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
     "question_type": "['Visual', 'Positional', 'Comparative']",
     "map_type": "_choropleth",
     "geographic_level": "_world"
@@ -20357,28 +19081,6 @@
     "answer_type": "Single Entity",
     "ability_level": "L2",
     "question_type": "['Comparative']",
-    "map_type": "_choropleth",
-    "geographic_level": "_world"
-  },
-  {
-    "source_row": 9226,
-    "image_name": "763.png",
-    "question": "Which global region is least associated with bright purple squares on the map?",
-    "correct_answer": "Europe",
-    "answer_type": "Single Entity",
-    "ability_level": "L2",
-    "question_type": "['Visual', 'Comparative']",
-    "map_type": "_choropleth",
-    "geographic_level": "_world"
-  },
-  {
-    "source_row": 9227,
-    "image_name": "763.png",
-    "question": "Which portion of Australia shows scattered patches of purple, suggesting high Variance?",
-    "correct_answer": "Western or northern",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Visual', 'Comparative']",
     "map_type": "_choropleth",
     "geographic_level": "_world"
   },
@@ -20493,17 +19195,6 @@
     "geographic_level": "_country"
   },
   {
-    "source_row": 9351,
-    "image_name": "776.jpg",
-    "question": "Which part of England shows the densest cluster of high-value warehouses?",
-    "correct_answer": "Central England or around Birmingham",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Other']",
-    "map_type": "_marker",
-    "geographic_level": "_country"
-  },
-  {
     "source_row": 9352,
     "image_name": "776.jpg",
     "question": "Do warehouses tend to cluster closer to census district centers or motorway intersections?",
@@ -20533,17 +19224,6 @@
     "answer_type": "Single Entity",
     "ability_level": "L2",
     "question_type": "['Positional', 'Comparative']",
-    "map_type": "_marker",
-    "geographic_level": "_country"
-  },
-  {
-    "source_row": 9355,
-    "image_name": "776.jpg",
-    "question": "Which region in the south has a major warehouse concentration not along the coast?",
-    "correct_answer": "North of Bristol",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional']",
     "map_type": "_marker",
     "geographic_level": "_country"
   },
@@ -20603,28 +19283,6 @@
     "geographic_level": "_country"
   },
   {
-    "source_row": 9361,
-    "image_name": "777.jpg",
-    "question": "Which color on the left map represents the departments in the southeastern region of France?",
-    "correct_answer": "Pink",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Visual', 'Positional']",
-    "map_type": "_marker",
-    "geographic_level": "_country"
-  },
-  {
-    "source_row": 9362,
-    "image_name": "777.jpg",
-    "question": "In which general region do we see the largest Suicides segment in the star plots?",
-    "correct_answer": "Northern departments",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Visual', 'Comparative']",
-    "map_type": "_marker",
-    "geographic_level": "_country"
-  },
-  {
     "source_row": 9363,
     "image_name": "777.jpg",
     "question": "Which variable appears to have the smallest segment for most coastal departments in the west?",
@@ -20632,17 +19290,6 @@
     "answer_type": "Single Entity",
     "ability_level": "L2",
     "question_type": "['Visual', 'Positional', 'Comparative']",
-    "map_type": "_marker",
-    "geographic_level": "_country"
-  },
-  {
-    "source_row": 9364,
-    "image_name": "777.jpg",
-    "question": "Which color corresponds to departments in north-central France on the left map?",
-    "correct_answer": "Green",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Visual', 'Positional']",
     "map_type": "_marker",
     "geographic_level": "_country"
   },
@@ -20786,17 +19433,6 @@
     "answer_type": "Boolean",
     "ability_level": "L2",
     "question_type": "['Visual', 'Positional']",
-    "map_type": "_divisional",
-    "geographic_level": "_district"
-  },
-  {
-    "source_row": 9456,
-    "image_name": "786.jpg",
-    "question": "Which section of the map has the most mixed small colored regions: northwest or southeast?",
-    "correct_answer": "Southeast",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Visual', 'Positional', 'Comparative']",
     "map_type": "_divisional",
     "geographic_level": "_district"
   },
@@ -20977,17 +19613,6 @@
     "geographic_level": "_district"
   },
   {
-    "source_row": 9483,
-    "image_name": "789.png",
-    "question": "Name the capital directly south of Hanoi.",
-    "correct_answer": "Ninh Binh",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional']",
-    "map_type": "_divisional",
-    "geographic_level": "_district"
-  },
-  {
     "source_row": 9484,
     "image_name": "789.png",
     "question": "Which capital is farthest from both the sea and any national border?",
@@ -21010,17 +19635,6 @@
     "geographic_level": "_district"
   },
   {
-    "source_row": 9486,
-    "image_name": "789.png",
-    "question": "Which capital in the northeast is closest to the China border?",
-    "correct_answer": "Cao Bang",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional', 'Comparative']",
-    "map_type": "_divisional",
-    "geographic_level": "_district"
-  },
-  {
     "source_row": 9487,
     "image_name": "789.png",
     "question": "Name a capital that lies in the Mekong Delta but is not on the coast.",
@@ -21039,17 +19653,6 @@
     "answer_type": "Single Entity",
     "ability_level": "L4",
     "question_type": "['Visual', 'Comparative']",
-    "map_type": "_divisional",
-    "geographic_level": "_district"
-  },
-  {
-    "source_row": 9489,
-    "image_name": "789.png",
-    "question": "Which capital is located between Da Nang and Hue?",
-    "correct_answer": "Dong Ha",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Visual', 'Positional']",
     "map_type": "_divisional",
     "geographic_level": "_district"
   },
@@ -21105,17 +19708,6 @@
     "answer_type": "Single Entity",
     "ability_level": "L1",
     "question_type": "['Visual']",
-    "map_type": "_divisional",
-    "geographic_level": "_district"
-  },
-  {
-    "source_row": 9592,
-    "image_name": "800.jpg",
-    "question": "Which district borders both district 1 and district 10?",
-    "correct_answer": "Sugarloaf",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional']",
     "map_type": "_divisional",
     "geographic_level": "_district"
   },
@@ -21241,17 +19833,6 @@
     "geographic_level": "_county"
   },
   {
-    "source_row": 9624,
-    "image_name": "803.jpg",
-    "question": "Which district is directly south of District 3?",
-    "correct_answer": "1",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional']",
-    "map_type": "_mixed",
-    "geographic_level": "_county"
-  },
-  {
     "source_row": 9625,
     "image_name": "803.jpg",
     "question": "How many districts does district 5 borders with?",
@@ -21281,17 +19862,6 @@
     "answer_type": "Listing",
     "ability_level": "L3",
     "question_type": "['Positional', 'Comparative']",
-    "map_type": "_mixed",
-    "geographic_level": "_county"
-  },
-  {
-    "source_row": 9628,
-    "image_name": "804.jpg",
-    "question": "Which zone is the southernmost on the map?",
-    "correct_answer": "Thomas Jefferson",
-    "answer_type": "Single Entity",
-    "ability_level": "L3",
-    "question_type": "['Positional']",
     "map_type": "_mixed",
     "geographic_level": "_county"
   },
@@ -21389,17 +19959,6 @@
     "question": "Name the attendance areas surrounding the Little Fort attendance area, in a counter clockwise direct",
     "correct_answer": "Oakdale North 1, Oakdale North 2, clearview north, Whittier, Glen Flora, Greenwood, Clark, Mccall north.",
     "answer_type": "Ranking",
-    "ability_level": "L3",
-    "question_type": "['Positional']",
-    "map_type": "_divisional",
-    "geographic_level": "_district"
-  },
-  {
-    "source_row": 9638,
-    "image_name": "805.jpeg",
-    "question": "What is the attendance area on the north west side of Clearview North attendance area ?",
-    "correct_answer": "Oakdale North 2",
-    "answer_type": "Single Entity",
     "ability_level": "L3",
     "question_type": "['Positional']",
     "map_type": "_divisional",
@@ -21997,6 +20556,1447 @@
     "ability_level": "L4",
     "question_type": "['Positional', 'Comparative']",
     "map_type": "_cartogram",
+    "geographic_level": "_world"
+  },
+  {
+    "source_row": 11438,
+    "image_name": "855.png",
+    "question": "Rank the following stations on the Pink Line from West to East:  Mayapuri, Rajouri Garden,  Naraina Vihar,  Dhaula Kuan,  Sardar Patel Marg.",
+    "correct_answer": "Rajouri Garden, Naraina Vihar, Mayapuri, Dhaula Kuan, Sardar Patel Marg",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Visual', 'Positional']",
+    "map_type": "_network",
+    "geographic_level": "_city"
+  },
+  {
+    "source_row": 11439,
+    "image_name": "855.png",
+    "question": "Rank these stations on the Yellow Line from North to South:  Vishwavidyalaya, Samaypur Badli,  Jahangirpuri,  Model Town, Kashmere Gate.",
+    "correct_answer": "Samaypur Badli, Jahangirpuri, Model Town, Vishwavidyalaya, Kashmere Gate",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Visual', 'Positional']",
+    "map_type": "_network",
+    "geographic_level": "_city"
+  },
+  {
+    "source_row": 11440,
+    "image_name": "855.png",
+    "question": "Rank these stations on the Blue Line from West to East:  Dwarka Sector 21,  Dwarka,  Dwarka Sector 8,  Nangli,  Najafgarh.",
+    "correct_answer": "Najafgarh, Nangli, Dwarka Sector 21, Dwarka, Dwarka Sector 8",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Visual', 'Positional']",
+    "map_type": "_network",
+    "geographic_level": "_city"
+  },
+  {
+    "source_row": 11441,
+    "image_name": "855.png",
+    "question": "Order these stations on the Red Line from South to North:  Shahdara,  Welcome,  Kashmere Gate,  Pul Bangash,  Shastri Park.",
+    "correct_answer": "Shahdara, Welcome, Shastri Park, Pul Bangash, Kashmere Gate",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Visual', 'Positional']",
+    "map_type": "_network",
+    "geographic_level": "_city"
+  },
+  {
+    "source_row": 11442,
+    "image_name": "855.png",
+    "question": "Rank these stations on the Green Line from East to West:  Inderlok,  Kirti Nagar,  Rajouri Garden,  Moti Nagar,  Ramesh Nagar.",
+    "correct_answer": "Inderlok, Kirti Nagar, Ramesh Nagar, Moti Nagar, Rajouri Garden",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Visual', 'Positional']",
+    "map_type": "_network",
+    "geographic_level": "_city"
+  },
+  {
+    "source_row": 11443,
+    "image_name": "855.png",
+    "question": "Arrange these stations on the Violet Line from North to South: Khan Market, Kashmere Gate,  ITO,  Janpath,  Central Secretariat.",
+    "correct_answer": "Kashmere Gate, ITO, Janpath, Khan Market, Central Secretariat",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Visual', 'Positional']",
+    "map_type": "_network",
+    "geographic_level": "_city"
+  },
+  {
+    "source_row": 11444,
+    "image_name": "855.png",
+    "question": "Rank the following stations on the Magenta Line from West to East:  Botanical Garden,  Okhla Bird Sanctuary,  Jasola Vihar,  Kalindi Kunj,  Govindpuri.",
+    "correct_answer": "Botanical Garden, Okhla Bird Sanctuary, Jasola Vihar, Kalindi Kunj, Govindpuri",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_network",
+    "geographic_level": "_city"
+  },
+  {
+    "source_row": 11445,
+    "image_name": "855.png",
+    "question": "Arrange these stations on the Airport Express Line from West to East:  IGI Airport,  Aerocity,  DA,  New Delhi.",
+    "correct_answer": "IGI Airport, Aerocity, DA, New Delhi",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_network",
+    "geographic_level": "_city"
+  },
+  {
+    "source_row": 11446,
+    "image_name": "855.png",
+    "question": "Rank these stations on the Yellow Line in the order they appear going North from the HUDA City Centre:  HUDA City Centre,  MG Road,  Sikanderpur,  IFFCO Chowk.",
+    "correct_answer": "HUDA City Centre, MG Road, IFFCO Chowk, Sikanderpur",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Visual', 'Positional']",
+    "map_type": "_network",
+    "geographic_level": "_city"
+  },
+  {
+    "source_row": 11456,
+    "image_name": "857.png",
+    "question": "Rank the lettered locations (A-F) in the order the Route 286 bus travels through them, starting from the beginning of the route.",
+    "correct_answer": "A, B, C, D, E, F",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_network",
+    "geographic_level": "_neighborhood"
+  },
+  {
+    "source_row": 11457,
+    "image_name": "857.png",
+    "question": "Rank the lettered locations (A-F) from west to east based on their position on the map.",
+    "correct_answer": "A, C, B ,D, E, F",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_network",
+    "geographic_level": "_neighborhood"
+  },
+  {
+    "source_row": 11458,
+    "image_name": "857.png",
+    "question": "Considering only the lettered locations (A-F) on the map, rank them from closest to farthest from Menlo-Atherton High School.",
+    "correct_answer": "F, E, D, C, B, A",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Comparative']",
+    "map_type": "_network",
+    "geographic_level": "_neighborhood"
+  },
+  {
+    "source_row": 11459,
+    "image_name": "857.png",
+    "question": "Rank the lettered locations (A-F) in order of their appearance from south to north on the map.",
+    "correct_answer": "A, B, C, D, E, F",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Visual', 'Positional']",
+    "map_type": "_network",
+    "geographic_level": "_neighborhood"
+  },
+  {
+    "source_row": 11460,
+    "image_name": "857.png",
+    "question": "Considering only the points where Route 286 connects to other routes (excluding lettered locations), rank them from west to east based on their position on the map.",
+    "correct_answer": "Connection to 85, 87; Connection to 80, 82, 83, 84;Connection to ECR, 82, 83, 84;  Connection to 296",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_network",
+    "geographic_level": "_neighborhood"
+  },
+  {
+    "source_row": 11461,
+    "image_name": "857.png",
+    "question": "Considering only the lettered locations (A-F) on the map, rank them from closest to farthest from the Corte Madera School.",
+    "correct_answer": "A, B, C, D, E, F",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Comparative']",
+    "map_type": "_network",
+    "geographic_level": "_neighborhood"
+  },
+  {
+    "source_row": 11462,
+    "image_name": "1014.gif",
+    "question": "Rank the following rivers from longest to shortest based on their visible length on the map: Rhine, Elbe, Oder, Weser, Main, Danube, Vistula.",
+    "correct_answer": "Danube, Rhine, Vistula, Elbe, Oder, Weser, Main",
+    "answer_type": "Ranking",
+    "ability_level": "L2",
+    "question_type": "['Visual', 'Comparative']",
+    "map_type": "_conflict",
+    "geographic_level": "_country"
+  },
+  {
+    "source_row": 11463,
+    "image_name": "1014.gif",
+    "question": "Rank the following cities from west to east based on their location on the map:  Amsterdam, Berlin, Warsaw, Koenigsberg,  Lvov.",
+    "correct_answer": "Amsterdam, Berlin, Warsaw, Koenigsberg, Lvov",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_conflict",
+    "geographic_level": "_country"
+  },
+  {
+    "source_row": 11464,
+    "image_name": "1014.gif",
+    "question": "Rank these countries in order of their proximity (nearest to furthest) to Berlin: Poland, Netherlands, Denmark, Czechoslovakia.",
+    "correct_answer": "Poland, Czechoslovakia, Netherlands, Denmark",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional', 'Comparative']",
+    "map_type": "_conflict",
+    "geographic_level": "_country"
+  },
+  {
+    "source_row": 11465,
+    "image_name": "1014.gif",
+    "question": "Rank these bodies of water in order from largest to smallest visible area on the map: North Sea, Baltic Sea.",
+    "correct_answer": "North Sea, Baltic Sea",
+    "answer_type": "Ranking",
+    "ability_level": "L2",
+    "question_type": "['Visual', 'Positional', 'Comparative']",
+    "map_type": "_conflict",
+    "geographic_level": "_country"
+  },
+  {
+    "source_row": 11466,
+    "image_name": "1014.gif",
+    "question": "Rank the following cities according to their proximity to the 1933 German border, from closest to furthest:  Breslau,  Berlin, Dresden, Leipzig.",
+    "correct_answer": "Dresden, Breslau, Leipzig, Berlin",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional', 'Comparative']",
+    "map_type": "_conflict",
+    "geographic_level": "_country"
+  },
+  {
+    "source_row": 11467,
+    "image_name": "1014.gif",
+    "question": "Rank these territories in order of their size (largest to smallest) based on the area shown on the map: East Prussia, Saar, Demilitarized Zone.",
+    "correct_answer": "Demilitarized Zone, East Prussia, Saar",
+    "answer_type": "Ranking",
+    "ability_level": "L2",
+    "question_type": "['Visual', 'Positional', 'Comparative']",
+    "map_type": "_conflict",
+    "geographic_level": "_country"
+  },
+  {
+    "source_row": 11468,
+    "image_name": "1014.gif",
+    "question": "Rank these countries from north to south based on their location on the map: Denmark, Netherlands, Switzerland,  Czechoslovakia.",
+    "correct_answer": "Denmark, Netherlands, Czechoslovakia, Switzerland",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_conflict",
+    "geographic_level": "_country"
+  },
+  {
+    "source_row": 11469,
+    "image_name": "1014.gif",
+    "question": "Rank the following cities from north to south based on their location on the map: Berlin, Prague, Hamburg, Munich.",
+    "correct_answer": "Hamburg, Berlin, Prague, Munich",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_conflict",
+    "geographic_level": "_country"
+  },
+  {
+    "source_row": 11470,
+    "image_name": "1014.gif",
+    "question": "Rank the following rivers from west to east based on their position where they cross the German border in 1933: Rhine, Elbe, Oder.",
+    "correct_answer": "Rhine, Elbe, Oder",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_conflict",
+    "geographic_level": "_country"
+  },
+  {
+    "source_row": 11471,
+    "image_name": "1014.gif",
+    "question": "Rank these countries based on their apparent size on the map from largest to smallest: Germany (1933 boundary), Poland, Czechoslovakia.",
+    "correct_answer": "Germany (1933 boundary), Poland, Czechoslovakia",
+    "answer_type": "Ranking",
+    "ability_level": "L2",
+    "question_type": "['Visual', 'Comparative']",
+    "map_type": "_conflict",
+    "geographic_level": "_country"
+  },
+  {
+    "source_row": 11472,
+    "image_name": "1014.gif",
+    "question": "Rank the following rivers from west to east: Rhine, Elbe, Oder, Vistula.",
+    "correct_answer": "Rhine, Elbe, Oder, Vistula",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_conflict",
+    "geographic_level": "_country"
+  },
+  {
+    "source_row": 11473,
+    "image_name": "1014.gif",
+    "question": "Rank the following cities from north to south: Hamburg, Berlin, Leipzig, Nuremberg.",
+    "correct_answer": "Hamburg, Berlin, Leipzig, Nuremberg",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_conflict",
+    "geographic_level": "_country"
+  },
+  {
+    "source_row": 11474,
+    "image_name": "1014.gif",
+    "question": "Rank the following countries from west to east based on their location on the map: Netherlands, Germany, Poland, Lithuania.",
+    "correct_answer": "Netherlands, Germany, Poland, Lithuania",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_conflict",
+    "geographic_level": "_country"
+  },
+  {
+    "source_row": 11475,
+    "image_name": "1014.gif",
+    "question": "Rank these bodies of water from west to east: North Sea, Baltic Sea.",
+    "correct_answer": "North Sea, Baltic Sea",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_conflict",
+    "geographic_level": "_country"
+  },
+  {
+    "source_row": 11476,
+    "image_name": "1014.gif",
+    "question": "Rank the following cities from west to east: Amsterdam, Warsaw, Berlin, Königsberg.",
+    "correct_answer": "Amsterdam, Berlin, Warsaw, Königsberg",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_conflict",
+    "geographic_level": "_country"
+  },
+  {
+    "source_row": 11477,
+    "image_name": "1014.gif",
+    "question": "Rank these regions from north to south: Saar, East Prussia, Demilitarized Zone.",
+    "correct_answer": "East Prussia, Demilitarized Zone, Saar",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_conflict",
+    "geographic_level": "_country"
+  },
+  {
+    "source_row": 11478,
+    "image_name": "1014.gif",
+    "question": "Rank these countries bordering Germany from west to east: Netherlands, Belgium, Czechoslovakia, Poland.",
+    "correct_answer": "Netherlands, Belgium, Czechoslovakia, Poland",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_conflict",
+    "geographic_level": "_country"
+  },
+  {
+    "source_row": 11479,
+    "image_name": "1014.gif",
+    "question": "Rank the following rivers from shortest to longest (based on visual estimation on the map): Weser, Rhine, Oder, Danube.",
+    "correct_answer": "Weser, Oder, Rhine, Danube",
+    "answer_type": "Ranking",
+    "ability_level": "L2",
+    "question_type": "['Visual', 'Comparative']",
+    "map_type": "_conflict",
+    "geographic_level": "_country"
+  },
+  {
+    "source_row": 11480,
+    "image_name": "1014.gif",
+    "question": "Rank the following cities based on how close they are to the Baltic Sea (closest to farthest): Königsberg, Danzig, Warsaw.",
+    "correct_answer": "Königsberg, Danzig, Warsaw",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Comparative']",
+    "map_type": "_conflict",
+    "geographic_level": "_country"
+  },
+  {
+    "source_row": 11481,
+    "image_name": "1014.gif",
+    "question": "Rank these regions from largest to smallest (by visual estimation of the area on the map): Germany (1933 boundary), Saar, East Prussia.",
+    "correct_answer": "Germany (1933 boundary), East Prussia, Saar",
+    "answer_type": "Ranking",
+    "ability_level": "L2",
+    "question_type": "['Visual', 'Positional', 'Comparative']",
+    "map_type": "_conflict",
+    "geographic_level": "_country"
+  },
+  {
+    "source_row": 11492,
+    "image_name": "859.jpg",
+    "question": "Rank the following rooms from closest to the Main Entrance to furthest:  Patient Rooms,  Pharmacy,  Emergency Room.",
+    "correct_answer": "Pharmacy, Emergency Room, Patient Rooms",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Comparative']",
+    "map_type": "_layout",
+    "geographic_level": "_building"
+  },
+  {
+    "source_row": 11493,
+    "image_name": "859.jpg",
+    "question": "Rank the following areas from the least number of restrooms to the most: Outpatient Specialty Clinics, Inpatient Therapy Gym,  Emergency Room.",
+    "correct_answer": "Inpatient Therapy Gym, Emergency Room, Outpatient Specialty Clinics",
+    "answer_type": "Ranking",
+    "ability_level": "L2",
+    "question_type": "['Comparative']",
+    "map_type": "_layout",
+    "geographic_level": "_building"
+  },
+  {
+    "source_row": 11494,
+    "image_name": "859.jpg",
+    "question": "Rank these areas by the proximity to the Mobile MRI machine, from closest to furthest:  Lobby,  Outpatient Specialty Clinics,  Staff Lounge.",
+    "correct_answer": "Staff Lounge, Outpatient Specialty Clinics, Lobby",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional', 'Comparative']",
+    "map_type": "_layout",
+    "geographic_level": "_building"
+  },
+  {
+    "source_row": 11495,
+    "image_name": "859.jpg",
+    "question": "Rank these rooms based on their proximity to the Ambulance Entrance, from closest to furthest: Imaging,  Laboratory,  Emergency Room.",
+    "correct_answer": "Emergency Room, Laboratory, Imaging",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional', 'Comparative']",
+    "map_type": "_layout",
+    "geographic_level": "_building"
+  },
+  {
+    "source_row": 11496,
+    "image_name": "859.jpg",
+    "question": "Order these areas from largest to smallest in terms of their area on the map:  Nurse Station,  Storage,  Lobby.",
+    "correct_answer": "Storage, Nurse Station, Lobby",
+    "answer_type": "Ranking",
+    "ability_level": "L2",
+    "question_type": "['Comparative']",
+    "map_type": "_layout",
+    "geographic_level": "_building"
+  },
+  {
+    "source_row": 11497,
+    "image_name": "859.jpg",
+    "question": "Rank these rooms from those with the least number of doors to the most:  Office (near Cardiac Rehab),  Patient Rooms (purple area),  Surgery.",
+    "correct_answer": "Office (near Cardiac Rehab),  Surgery,  Patient Rooms (purple area)",
+    "answer_type": "Ranking",
+    "ability_level": "L2",
+    "question_type": "['Visual', 'Positional', 'Comparative']",
+    "map_type": "_layout",
+    "geographic_level": "_building"
+  },
+  {
+    "source_row": 11498,
+    "image_name": "859.jpg",
+    "question": "Rank the following according to their distance from the Infusion Center, from closest to furthest:  Office (near Infusion Center),  Cardiac Rehab,  Patient Rooms.",
+    "correct_answer": "Office (near Infusion Center), Cardiac Rehab, Patient Rooms",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional', 'Comparative']",
+    "map_type": "_layout",
+    "geographic_level": "_building"
+  },
+  {
+    "source_row": 11499,
+    "image_name": "859.jpg",
+    "question": "Rank these locations from closest to the Lab Waiting area to furthest:  Patient Rooms,  Laboratory,  Nuclear Medicine.",
+    "correct_answer": "Lab Waiting, Nuclear Medicine, Patient Rooms",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Comparative']",
+    "map_type": "_layout",
+    "geographic_level": "_building"
+  },
+  {
+    "source_row": 11500,
+    "image_name": "859.jpg",
+    "question": "Rank these areas according to the number of separate rooms within the area, from fewest to most:  Nurse Station,  Outpatient Specialty Clinics,  Patient Rooms (purple area).",
+    "correct_answer": "Nurse Station, Outpatient Specialty Clinics, Patient Rooms (purple area)",
+    "answer_type": "Ranking",
+    "ability_level": "L2",
+    "question_type": "['Visual', 'Positional', 'Comparative']",
+    "map_type": "_layout",
+    "geographic_level": "_building"
+  },
+  {
+    "source_row": 11501,
+    "image_name": "859.jpg",
+    "question": "Rank these areas by how close they are to a restroom symbol, starting from the closest to furthest: IT, CT, Ultra Sound.",
+    "correct_answer": "CT, Ultra Sound, IT",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Comparative']",
+    "map_type": "_layout",
+    "geographic_level": "_building"
+  },
+  {
+    "source_row": 11531,
+    "image_name": "864.jpg",
+    "question": "Rank the following entities from west to east:  A, B, C, D, E.",
+    "correct_answer": "E,D,C,A,B",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_mixed",
+    "geographic_level": "_county"
+  },
+  {
+    "source_row": 11532,
+    "image_name": "864.jpg",
+    "question": "Rank the following entities from north to south:  J, K, L, M, N.",
+    "correct_answer": "J,M,L,K,N",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_mixed",
+    "geographic_level": "_county"
+  },
+  {
+    "source_row": 11533,
+    "image_name": "864.jpg",
+    "question": "Rank these entities from most westerly to most easterly location: Q, R, T, U.",
+    "correct_answer": "T,R,U.Q",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional', 'Comparative']",
+    "map_type": "_mixed",
+    "geographic_level": "_county"
+  },
+  {
+    "source_row": 11534,
+    "image_name": "864.jpg",
+    "question": "Rank the following in order of their proximity to the river from closest to furthest:  P, C, B, A.",
+    "correct_answer": "B,P,A,C",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional', 'Comparative']",
+    "map_type": "_mixed",
+    "geographic_level": "_county"
+  },
+  {
+    "source_row": 11535,
+    "image_name": "864.jpg",
+    "question": "Rank these entities from the lowest numbered street to highest numbered street:  W, X, Y.",
+    "correct_answer": "X, W, Y",
+    "answer_type": "Ranking",
+    "ability_level": "L2",
+    "question_type": "['Comparative']",
+    "map_type": "_mixed",
+    "geographic_level": "_county"
+  },
+  {
+    "source_row": 11536,
+    "image_name": "864.jpg",
+    "question": "Rank these entities based on their distance from the northern edge of the map, from closest to furthest:  A, K, I.",
+    "correct_answer": "K, A, I",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional', 'Comparative']",
+    "map_type": "_mixed",
+    "geographic_level": "_county"
+  },
+  {
+    "source_row": 11537,
+    "image_name": "864.jpg",
+    "question": "Rank the following entities by their proximity to the central point of the city, from closest to furthest:  P, C, B, AA.",
+    "correct_answer": "P, C, B, AA",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional', 'Comparative']",
+    "map_type": "_mixed",
+    "geographic_level": "_county"
+  },
+  {
+    "source_row": 11538,
+    "image_name": "864.jpg",
+    "question": "Rank these entities from smallest in area to largest in area (based on visual estimation): Z, I, J.",
+    "correct_answer": "I, J, Z",
+    "answer_type": "Ranking",
+    "ability_level": "L2",
+    "question_type": "['Visual', 'Comparative']",
+    "map_type": "_mixed",
+    "geographic_level": "_county"
+  },
+  {
+    "source_row": 11539,
+    "image_name": "864.jpg",
+    "question": "Rank the following entities from north to south: F, AG, H.",
+    "correct_answer": "AG, F, H",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_mixed",
+    "geographic_level": "_county"
+  },
+  {
+    "source_row": 11540,
+    "image_name": "864.jpg",
+    "question": "Rank these based on their distance from the western edge of the city limits, from closest to furthest:  G, F, H.",
+    "correct_answer": "F, G, H",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional', 'Comparative']",
+    "map_type": "_mixed",
+    "geographic_level": "_county"
+  },
+  {
+    "source_row": 11541,
+    "image_name": "865.jpg",
+    "question": "Rank the following ferry terminals from west to east: Sausalito, Larkspur, Richmond, Vallejo.",
+    "correct_answer": "Larkspur, Sausalito, Richmond, Vallejo",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_network",
+    "geographic_level": "_city"
+  },
+  {
+    "source_row": 11542,
+    "image_name": "865.jpg",
+    "question": "Rank the following ferry destinations from north to south: Vallejo, Hercules, Martinez, Antioch.",
+    "correct_answer": "Vallejo, Hercules, Martinez, Antioch",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_network",
+    "geographic_level": "_city"
+  },
+  {
+    "source_row": 11543,
+    "image_name": "865.jpg",
+    "question": "Rank these locations based on their proximity to the Ferry Building (closest to furthest): Pier 41, Oakland, Alameda, Harbor Bay/Alameda.",
+    "correct_answer": "Pier 41, Alameda, Oakland, Harbor Bay/Alameda",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional', 'Comparative']",
+    "map_type": "_network",
+    "geographic_level": "_city"
+  },
+  {
+    "source_row": 11544,
+    "image_name": "865.jpg",
+    "question": "Rank the following in order from most to least westerly location: Oakland, Sausalito, Berkeley, Richmond.",
+    "correct_answer": "Sausalito, Richmond, Berkeley, Oakland",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional', 'Comparative']",
+    "map_type": "_network",
+    "geographic_level": "_city"
+  },
+  {
+    "source_row": 11545,
+    "image_name": "865.jpg",
+    "question": "Order these locations from closest to furthest from San Francisco:  Pier 41, Oakland, Richmond, Vallejo.",
+    "correct_answer": "Pier 41, Oakland, Richmond, Vallejo",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Comparative']",
+    "map_type": "_network",
+    "geographic_level": "_city"
+  },
+  {
+    "source_row": 11546,
+    "image_name": "865.jpg",
+    "question": "Rank these locations from north to south:  Berkeley, Oakland, Alameda, Harbor Bay/Alameda.",
+    "correct_answer": "Berkeley, Oakland, Alameda, Harbor Bay/Alameda",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_network",
+    "geographic_level": "_city"
+  },
+  {
+    "source_row": 11547,
+    "image_name": "865.jpg",
+    "question": "Rank these ferry building locations from west to east: Sausalito Ferry Building, Larkspur Ferry Building, Ferry Building (San Francisco), Pier 41.",
+    "correct_answer": "Sausalito Ferry Building, Larkspur Ferry Building, Ferry Building (San Francisco), Pier 41",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_network",
+    "geographic_level": "_city"
+  },
+  {
+    "source_row": 11548,
+    "image_name": "865.jpg",
+    "question": "Rank the following cities from most to least northerly location:  Martinez, Antioch, Vallejo, Hercules.",
+    "correct_answer": "Vallejo, Hercules, Martinez, Antioch",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional', 'Comparative']",
+    "map_type": "_network",
+    "geographic_level": "_city"
+  },
+  {
+    "source_row": 11549,
+    "image_name": "865.jpg",
+    "question": "Rank these ferry destinations in order of proximity to San Francisco, from nearest to furthest: Sausalito, Richmond, Vallejo, Larkspur",
+    "correct_answer": "Sausalito, Richmond, Larkspur, Vallejo",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional', 'Comparative']",
+    "map_type": "_network",
+    "geographic_level": "_city"
+  },
+  {
+    "source_row": 11560,
+    "image_name": "867.png",
+    "question": "Rank the following islands in order from west to east: Tiree, Coll, Rum, Eigg, Muck.",
+    "correct_answer": "Tiree, Coll, Muck, Eigg, Rum",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_network",
+    "geographic_level": "_country"
+  },
+  {
+    "source_row": 11561,
+    "image_name": "867.png",
+    "question": "Rank these ports in order of their appearance on the Caledonian MacBrayne route, starting from the south: Kennacraig, Oban, Craignure, Tobermory, Coll.",
+    "correct_answer": "Kennacraig, Oban, Craignure, Tobermory, Coll",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Visual', 'Positional']",
+    "map_type": "_network",
+    "geographic_level": "_country"
+  },
+  {
+    "source_row": 11562,
+    "image_name": "867.png",
+    "question": "Arrange these ferry ports from north to south along the west coast: Ullapool,  Lochmaddy, Leverburgh, Stornoway, Tarbert.",
+    "correct_answer": "Stornoway, Tarbert, Leverburgh, Lochmaddy, Ullapool",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_network",
+    "geographic_level": "_country"
+  },
+  {
+    "source_row": 11563,
+    "image_name": "867.png",
+    "question": "Order the following ports from the most northerly to the most southerly location along the Northern Isles route: Stromness, Kirkwall, St. Margaret's Hope, John O'Groats, Burwick.",
+    "correct_answer": "John O'Groats, Burwick, St. Margaret's Hope, Kirkwall, Stromness",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional', 'Comparative']",
+    "map_type": "_network",
+    "geographic_level": "_country"
+  },
+  {
+    "source_row": 11564,
+    "image_name": "867.png",
+    "question": "Rank these islands in increasing order of their distance from the mainland (as measured by ferry routes shown on the map):  Coll, Tiree, Iona, Muck.",
+    "correct_answer": "Iona, Muck, Coll, Tiree",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Visual', 'Positional']",
+    "map_type": "_network",
+    "geographic_level": "_country"
+  },
+  {
+    "source_row": 11565,
+    "image_name": "867.png",
+    "question": "Arrange these Inner Hebrides ferry ports in order from west to east: Port Askaig, Port Ellen, Islay, Kennacraig, Brodick.",
+    "correct_answer": "Port Askaig, Port Ellen, Kennacraig, Brodick",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_network",
+    "geographic_level": "_country"
+  },
+  {
+    "source_row": 11566,
+    "image_name": "867.png",
+    "question": "Order these locations by proximity to Glasgow, from nearest to farthest: Gourock, Wemyss Bay, Largs,  Dunoon.",
+    "correct_answer": "Gourock, Largs, Wemyss Bay, Dunoon",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional', 'Comparative']",
+    "map_type": "_network",
+    "geographic_level": "_country"
+  },
+  {
+    "source_row": 11567,
+    "image_name": "867.png",
+    "question": "Rank these ports on the Caledonian MacBrayne route from the shortest to longest distance apart on the map:  Oban - Craignure - Tobermory; Craignure;  Tobermory - Coll.",
+    "correct_answer": "Oban - Craignure, Craignure - Tobermory, Tobermory - Coll",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional', 'Comparative']",
+    "map_type": "_network",
+    "geographic_level": "_country"
+  },
+  {
+    "source_row": 11568,
+    "image_name": "867.png",
+    "question": "Arrange the following locations from the westernmost to easternmost point:  Berneray, Leverburgh, Castlebay, Lochboisdale.",
+    "correct_answer": "Castlebay, Lochboisdale, Berneray, Leverburgh",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional', 'Comparative']",
+    "map_type": "_network",
+    "geographic_level": "_country"
+  },
+  {
+    "source_row": 11569,
+    "image_name": "868.png",
+    "question": "Rank the following countries by their area shown in orange on the map from largest to smallest: India, Vietnam, Malaysia, Philippines.",
+    "correct_answer": "India, Philippines, Vietnam, Malaysia",
+    "answer_type": "Ranking",
+    "ability_level": "L2",
+    "question_type": "['Visual', 'Comparative']",
+    "map_type": "_choropleth",
+    "geographic_level": "_subcontinent"
+  },
+  {
+    "source_row": 11570,
+    "image_name": "868.png",
+    "question": "Rank the following countries based on how far east their easternmost point is located on the map: China, Japan, Philippines.",
+    "correct_answer": "Japan, Philippines, China",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional', 'Comparative']",
+    "map_type": "_choropleth",
+    "geographic_level": "_subcontinent"
+  },
+  {
+    "source_row": 11571,
+    "image_name": "868.png",
+    "question": "Rank these countries by how far north their northernmost point reaches on the map: China, India, Vietnam.",
+    "correct_answer": "China, India, Vietnam",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional', 'Comparative']",
+    "map_type": "_choropleth",
+    "geographic_level": "_subcontinent"
+  },
+  {
+    "source_row": 11572,
+    "image_name": "868.png",
+    "question": "Rank the countries by the number of distinct land borders they share with other colored countries on the map: China, India.",
+    "correct_answer": "China, India",
+    "answer_type": "Ranking",
+    "ability_level": "L2",
+    "question_type": "['Visual', 'Positional']",
+    "map_type": "_choropleth",
+    "geographic_level": "_subcontinent"
+  },
+  {
+    "source_row": 11573,
+    "image_name": "868.png",
+    "question": "Rank the following in terms of their proximity to the central point of the map (approximately where the borders of China, India and Vietnam meet): China, India, Vietnam",
+    "correct_answer": "Vietnam, India, China",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_choropleth",
+    "geographic_level": "_subcontinent"
+  },
+  {
+    "source_row": 11574,
+    "image_name": "868.png",
+    "question": "Rank these countries by how close their westernmost point is to the western edge of the map: India, China, Pakistan",
+    "correct_answer": "Pakistan, India, China",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional', 'Comparative']",
+    "map_type": "_choropleth",
+    "geographic_level": "_subcontinent"
+  },
+  {
+    "source_row": 11575,
+    "image_name": "868.png",
+    "question": "Rank these countries by their approximate distance from the southern tip of India to their northernmost point: China, India, Vietnam",
+    "correct_answer": "China, India, Vietnam",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional', 'Comparative']",
+    "map_type": "_choropleth",
+    "geographic_level": "_subcontinent"
+  },
+  {
+    "source_row": 11576,
+    "image_name": "868.png",
+    "question": "Rank the following countries based on their east-west width shown on the map from largest to smallest: China, Singapore, India.",
+    "correct_answer": "China, India, Singapore",
+    "answer_type": "Ranking",
+    "ability_level": "L2",
+    "question_type": "['Visual', 'Comparative']",
+    "map_type": "_choropleth",
+    "geographic_level": "_subcontinent"
+  },
+  {
+    "source_row": 11577,
+    "image_name": "868.png",
+    "question": "Rank the following by the number of sizeable landmasses in the area shown on the map: China, Philippines, India.",
+    "correct_answer": "China, India, Philippines",
+    "answer_type": "Ranking",
+    "ability_level": "L2",
+    "question_type": "['Visual']",
+    "map_type": "_choropleth",
+    "geographic_level": "_subcontinent"
+  },
+  {
+    "source_row": 11578,
+    "image_name": "868.png",
+    "question": "Rank these countries in terms of how close their southernmost point is to the southern edge of the map: India, Vietnam, Philippines.",
+    "correct_answer": "India, Vietnam, Philippines",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_choropleth",
+    "geographic_level": "_subcontinent"
+  },
+  {
+    "source_row": 11589,
+    "image_name": "870.jpeg",
+    "question": "Rank the following Californian cities from west to east: San Francisco, Sacramento, Fresno, Bakersfield.",
+    "correct_answer": "San Francisco, Sacramento, Fresno, Bakersfield",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_marker",
+    "geographic_level": "_region"
+  },
+  {
+    "source_row": 11590,
+    "image_name": "870.jpeg",
+    "question": "Rank these Utah cities from north to south: Ogden, Salt Lake City, Provo.",
+    "correct_answer": "Ogden, Salt Lake City, Provo",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_marker",
+    "geographic_level": "_region"
+  },
+  {
+    "source_row": 11591,
+    "image_name": "870.jpeg",
+    "question": "Order these Californian cities from north to south: Santa Rosa, San Jose, Salinas, Bakersfield.",
+    "correct_answer": "Santa Rosa, San Jose, Salinas, Bakersfield",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_marker",
+    "geographic_level": "_region"
+  },
+  {
+    "source_row": 11592,
+    "image_name": "870.jpeg",
+    "question": "Arrange these Nevada cities from west to east: Reno, Las Vegas.",
+    "correct_answer": "Reno, Las Vegas",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_marker",
+    "geographic_level": "_region"
+  },
+  {
+    "source_row": 11593,
+    "image_name": "870.jpeg",
+    "question": "Rank the following Californian cities from most westward to most eastward: San Francisco, Stockton, Sacramento, Yuba City.",
+    "correct_answer": "San Francisco, Stockton, Sacramento, Yuba City",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Comparative']",
+    "map_type": "_marker",
+    "geographic_level": "_region"
+  },
+  {
+    "source_row": 11594,
+    "image_name": "870.jpeg",
+    "question": "Arrange the following cities from north to south: Reno, Sacramento, Fresno, Bakersfield.",
+    "correct_answer": "Reno, Sacramento, Fresno, Bakersfield",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_marker",
+    "geographic_level": "_region"
+  },
+  {
+    "source_row": 11595,
+    "image_name": "870.jpeg",
+    "question": "Order the following cities by their proximity to San Francisco (closest to furthest): Sacramento, San Jose, Santa Rosa, Salinas.",
+    "correct_answer": "San Jose, Santa Rosa, Sacramento, Salinas",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional', 'Comparative']",
+    "map_type": "_marker",
+    "geographic_level": "_region"
+  },
+  {
+    "source_row": 11596,
+    "image_name": "870.jpeg",
+    "question": "Rank the following cities by their approximate latitude, starting from the northernmost: Reno, Sacramento, Fresno, Bakersfield.",
+    "correct_answer": "Reno, Sacramento, Fresno, Bakersfield",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional', 'Comparative']",
+    "map_type": "_marker",
+    "geographic_level": "_region"
+  },
+  {
+    "source_row": 11597,
+    "image_name": "870.jpeg",
+    "question": "Arrange the following Californian cities based on their proximity to the Pacific Ocean (closest to furthest): San Francisco, Sacramento, Stockton, Fresno.",
+    "correct_answer": "San Francisco, Stockton, Sacramento, Fresno",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional', 'Comparative']",
+    "map_type": "_marker",
+    "geographic_level": "_region"
+  },
+  {
+    "source_row": 11617,
+    "image_name": "873.jpg",
+    "question": "Rank the following stations on Line 1 in order of their appearance starting from the first station: Station 1, Station 2, Station 3.",
+    "correct_answer": "Station 1, Station 2, Station 3",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Visual', 'Comparative']",
+    "map_type": "_network",
+    "geographic_level": "_city"
+  },
+  {
+    "source_row": 11618,
+    "image_name": "873.jpg",
+    "question": "Rank the stations on Line 2 from the beginning to the end of the line: Station 1, Station 2, Station 3, Station 4.",
+    "correct_answer": "Station 1, Station 2, Station 3, Station 4",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Other']",
+    "map_type": "_network",
+    "geographic_level": "_city"
+  },
+  {
+    "source_row": 11619,
+    "image_name": "873.jpg",
+    "question": "Order the stations on Line 3 from start to finish: Station 1, Station 2, Station 3, Station 4, Station 5.",
+    "correct_answer": "Station 1, Station 2, Station 3, Station 4, Station 5",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Other']",
+    "map_type": "_network",
+    "geographic_level": "_city"
+  },
+  {
+    "source_row": 11620,
+    "image_name": "873.jpg",
+    "question": "Arrange these stations on Line 4 in the order they appear on the map: Station 1, Station 2, Station 3, Station 7.",
+    "correct_answer": "Station 1, Station 2, Station 3, Station 7",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Visual']",
+    "map_type": "_network",
+    "geographic_level": "_city"
+  },
+  {
+    "source_row": 11621,
+    "image_name": "873.jpg",
+    "question": "Put these Line 5 stations in order from beginning to end: Station 1, Station 2, Station 3, Station 4, Station 9.",
+    "correct_answer": "Station 1, Station 2, Station 3, Station 4, Station 9",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Other']",
+    "map_type": "_network",
+    "geographic_level": "_city"
+  },
+  {
+    "source_row": 11622,
+    "image_name": "873.jpg",
+    "question": "Rank the following stations based on their order of appearance on the yellow line (Line 4), from start to end: Station 1, Station 3, Station 6, Station 7.",
+    "correct_answer": "Station 1, Station 3, Station 6, Station 7",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Visual']",
+    "map_type": "_network",
+    "geographic_level": "_city"
+  },
+  {
+    "source_row": 11623,
+    "image_name": "873.jpg",
+    "question": "Arrange the stations on the red line (Line 1) in ascending order of their appearance: Station 1, Station 3, Station 2.",
+    "correct_answer": "Station 1, Station 2, Station 3",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Visual']",
+    "map_type": "_network",
+    "geographic_level": "_city"
+  },
+  {
+    "source_row": 11624,
+    "image_name": "873.jpg",
+    "question": "Order these stations on the blue line (Line 2) from the beginning to the end of the line: Station 1, Station 4, Station 2, Station 3.",
+    "correct_answer": "Station 1, Station 2, Station 3, Station 4",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Visual']",
+    "map_type": "_network",
+    "geographic_level": "_city"
+  },
+  {
+    "source_row": 11625,
+    "image_name": "873.jpg",
+    "question": "Rank these stations on the green line (Line 3) in the order of their appearance from start to end: Station 4, Station 2, Station 3, Station 5, Station 1.",
+    "correct_answer": "Station 1, Station 2, Station 3, Station 4, Station 5",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Visual']",
+    "map_type": "_network",
+    "geographic_level": "_city"
+  },
+  {
+    "source_row": 11626,
+    "image_name": "873.jpg",
+    "question": "Arrange these stations on the purple line (Line 5) from the first station to the last: Station 1, Station 9, Station 3, Station 2, Station 4.",
+    "correct_answer": "Station 1, Station 2, Station 3, Station 4, Station 9",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Visual', 'Comparative']",
+    "map_type": "_network",
+    "geographic_level": "_city"
+  },
+  {
+    "source_row": 11646,
+    "image_name": "876.jpg",
+    "question": "Rank the following Mexican cities from west to east along the main migration route:  Mexicali, Nogales, Hermosillo, Tijuana, Ciudad Juarez.",
+    "correct_answer": "Tijuana, Mexicali, Nogales, Hermosillo, Ciudad Juarez",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_network",
+    "geographic_level": "_subcontinent"
+  },
+  {
+    "source_row": 11647,
+    "image_name": "876.jpg",
+    "question": "Rank these US cities from west to east, following the main migration route shown on the map:  Calexico, San Diego, El Paso, Nogales, Ciudad Juarez.",
+    "correct_answer": "San Diego, Calexico, Nogales, El Paso, Ciudad Juarez",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Visual', 'Positional']",
+    "map_type": "_network",
+    "geographic_level": "_subcontinent"
+  },
+  {
+    "source_row": 11648,
+    "image_name": "876.jpg",
+    "question": "Order the following Central American capitals from north to south according to their location on the map:  Managua, San José, Guatemala City, San Salvador",
+    "correct_answer": "Guatemala City, San Salvador, Managua, San José",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_network",
+    "geographic_level": "_subcontinent"
+  },
+  {
+    "source_row": 11649,
+    "image_name": "876.jpg",
+    "question": "Arrange these Mexican cities in order from north to south:  Ciudad Juarez,  Mexico City,  Monclova, Mazatlan.",
+    "correct_answer": "Ciudad Juarez, Monclova, Mazatlan, Mexico City",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_network",
+    "geographic_level": "_subcontinent"
+  },
+  {
+    "source_row": 11650,
+    "image_name": "876.jpg",
+    "question": "Rank the following cities from west to east, following the main migration route depicted:  Nogales,  Hermosillo,  Chihuahua,  Ciudad Juarez.",
+    "correct_answer": "Nogales, Hermosillo, Chihuahua, Ciudad Juarez",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_network",
+    "geographic_level": "_subcontinent"
+  },
+  {
+    "source_row": 11651,
+    "image_name": "876.jpg",
+    "question": "Put the following countries in order from west to east based on their position along the migration route: Mexico, Belize, Guatemala, Honduras, Nicaragua, Costa Rica, Panama.",
+    "correct_answer": "Mexico, Guatemala, Belize, Honduras, Nicaragua, Costa Rica, Panama",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_network",
+    "geographic_level": "_subcontinent"
+  },
+  {
+    "source_row": 11652,
+    "image_name": "876.jpg",
+    "question": "Rank the following cities, in order of appearance on the main migration route going south: Mexicali,Tijuana, Nogales.",
+    "correct_answer": "Tijuana, Mexicali, Nogales",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Visual', 'Positional']",
+    "map_type": "_network",
+    "geographic_level": "_subcontinent"
+  },
+  {
+    "source_row": 11653,
+    "image_name": "876.jpg",
+    "question": "Rank these Central American cities in order of appearance on the main migration route starting from Guatemala City, going south: San Salvador, Managua, Guatemala City,  San Jose.",
+    "correct_answer": "Guatemala City, San Salvador, Managua, San Jose",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Visual', 'Positional']",
+    "map_type": "_network",
+    "geographic_level": "_subcontinent"
+  },
+  {
+    "source_row": 11654,
+    "image_name": "876.jpg",
+    "question": "Order the following cities from west to east based on their location on the provided map:  Mazatlan, San Luis Potosi, Veracruz.",
+    "correct_answer": "Mazatlan, San Luis Potosi, Veracruz",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_network",
+    "geographic_level": "_subcontinent"
+  },
+  {
+    "source_row": 11655,
+    "image_name": "876.jpg",
+    "question": "Rank the following cities from north to south based on the map: Nuevo Laredo,  Matamoros, Brownsville.",
+    "correct_answer": "Nuevo Laredo, Brownsville, Matamoros",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_network",
+    "geographic_level": "_subcontinent"
+  },
+  {
+    "source_row": 11732,
+    "image_name": "885.jpg",
+    "question": "Rank the following piers in order from most westerly to most easterly location on the map: Rassada Pier, Chao Fah Pier, Saladan Pier, Ao Po Pier.",
+    "correct_answer": "Ao Po Pier, Rassada Pier, Chao Fah Pier, Saladan Pier",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional', 'Comparative']",
+    "map_type": "_network",
+    "geographic_level": "_country"
+  },
+  {
+    "source_row": 11733,
+    "image_name": "885.jpg",
+    "question": "Rank these islands from north to south: Koh Yao Noi, Koh Lanta, Koh Lipe, Koh Phi Phi.",
+    "correct_answer": "Koh Yao Noi, Koh Phi Phi, Koh Lanta, Koh Lipe",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_network",
+    "geographic_level": "_country"
+  },
+  {
+    "source_row": 11734,
+    "image_name": "885.jpg",
+    "question": "Order these piers from fewest to most ferry connections shown on the map: Koh Bulone, Pakbara Pier, Hat Yao Pier, Saladan Pier.",
+    "correct_answer": "Hat Yao Pier, Koh Bulone, Pakbara Pier, Saladan Pier",
+    "answer_type": "Ranking",
+    "ability_level": "L2",
+    "question_type": "['Visual', 'Comparative']",
+    "map_type": "_network",
+    "geographic_level": "_country"
+  },
+  {
+    "source_row": 11735,
+    "image_name": "885.jpg",
+    "question": "Rank these locations from closest to furthest from Krabi: Ao Nang, Koh Phi Phi, Koh Lanta, Railay Bay.",
+    "correct_answer": "Railay Bay, Ao Nang, Koh Phi Phi, Koh Lanta",
+    "answer_type": "Ranking",
+    "ability_level": "L2",
+    "question_type": "['Comparative']",
+    "map_type": "_network",
+    "geographic_level": "_country"
+  },
+  {
+    "source_row": 11736,
+    "image_name": "885.jpg",
+    "question": "Arrange these islands from smallest to largest based on the visual size of their representation on the map: Koh Ngai, Koh Mook, Koh Kradan, Koh Libong.",
+    "correct_answer": "Koh Ngai, Koh Kradan, Koh Mook, Koh Libong",
+    "answer_type": "Ranking",
+    "ability_level": "L2",
+    "question_type": "['Visual', 'Comparative']",
+    "map_type": "_network",
+    "geographic_level": "_country"
+  },
+  {
+    "source_row": 11737,
+    "image_name": "885.jpg",
+    "question": "Rank the following piers from west to east on the map: Nopparat Thara Pier, Koh Jum/Koh Pu,  Saladan Pier.",
+    "correct_answer": "Nopparat Thara Pier, Koh Jum/Koh Pu, Saladan Pier",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_network",
+    "geographic_level": "_country"
+  },
+  {
+    "source_row": 11738,
+    "image_name": "885.jpg",
+    "question": "Order these locations from the fewest to the most number of lines connecting them to other locations on the map: Koh Yao Yai, Koh Phi Phi, Rassada Pier.",
+    "correct_answer": "Koh Yao Yai, Rassada Pier, Koh Phi Phi",
+    "answer_type": "Ranking",
+    "ability_level": "L2",
+    "question_type": "['Comparative']",
+    "map_type": "_network",
+    "geographic_level": "_country"
+  },
+  {
+    "source_row": 11739,
+    "image_name": "885.jpg",
+    "question": "Rank the following locations in terms of their proximity to Langkawi: Koh Lipe, Koh Bulone, Koh Tarutao.",
+    "correct_answer": "Koh Lipe, Koh Tarutao, Koh Bulone",
+    "answer_type": "Ranking",
+    "ability_level": "L2",
+    "question_type": "['Positional']",
+    "map_type": "_network",
+    "geographic_level": "_country"
+  },
+  {
+    "source_row": 11740,
+    "image_name": "885.jpg",
+    "question": "Arrange these locations in ascending order based on their apparent distance from Phuket: Koh Yao Yai, Koh Lanta, Krabi.",
+    "correct_answer": "Koh Yao Yai, Krabi, Koh Lanta",
+    "answer_type": "Ranking",
+    "ability_level": "L2",
+    "question_type": "['Positional']",
+    "map_type": "_network",
+    "geographic_level": "_country"
+  },
+  {
+    "source_row": 11741,
+    "image_name": "885.jpg",
+    "question": "Rank the following piers based on how many other locations they directly connect to: Ao Po Pier, Rassada Pier, Chao Fah Pier.",
+    "correct_answer": "Ao Po Pier, Chao Fah Pier, Rassada Pier",
+    "answer_type": "Ranking",
+    "ability_level": "L2",
+    "question_type": "['Other']",
+    "map_type": "_network",
+    "geographic_level": "_country"
+  },
+  {
+    "source_row": 11771,
+    "image_name": "889.jpg",
+    "question": "Rank the following countries from West to East based on their time zones: Portugal, Kenya, China, Japan.",
+    "correct_answer": "Portugal, Kenya, China, Japan",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_divisional",
+    "geographic_level": "_world"
+  },
+  {
+    "source_row": 11772,
+    "image_name": "889.jpg",
+    "question": "Rank these countries from earliest time zone to latest time zone:  Canada, Brazil, United Kingdom, Russia.",
+    "correct_answer": "Canada, Brazil, United Kingdom, Russia",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Other']",
+    "map_type": "_divisional",
+    "geographic_level": "_world"
+  },
+  {
+    "source_row": 11773,
+    "image_name": "889.jpg",
+    "question": "Order these countries from lowest to highest time zone value:  Australia, India, France, Chile.",
+    "correct_answer": "Chile, France, India, Australia",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Comparative']",
+    "map_type": "_divisional",
+    "geographic_level": "_world"
+  },
+  {
+    "source_row": 11774,
+    "image_name": "889.jpg",
+    "question": "Arrange these countries from most westerly time zone to most easterly: USA, South Africa, New Zealand, Egypt.",
+    "correct_answer": "USA, Egypt, South Africa, New Zealand",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional', 'Comparative']",
+    "map_type": "_divisional",
+    "geographic_level": "_world"
+  },
+  {
+    "source_row": 11775,
+    "image_name": "889.jpg",
+    "question": "Order these locations based on their time zone from least positive to most positive: Indonesia,  Greenwich,  Fiji, Argentina",
+    "correct_answer": "Argentina, Greenwich, Indonesia, Fiji",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Comparative']",
+    "map_type": "_divisional",
+    "geographic_level": "_world"
+  },
+  {
+    "source_row": 11776,
+    "image_name": "889.jpg",
+    "question": "Rank the following countries from earliest to latest time based on their time zones:  Mexico, Spain, Thailand, South Korea",
+    "correct_answer": "Mexico, Spain, Thailand, South Korea",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_divisional",
+    "geographic_level": "_world"
+  },
+  {
+    "source_row": 11777,
+    "image_name": "889.jpg",
+    "question": "Arrange these countries in order of their time zones, starting with the earliest:  Madagascar,  Iceland,  Singapore,  Peru.",
+    "correct_answer": "Iceland, Peru, Madagascar, Singapore",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Other']",
+    "map_type": "_divisional",
+    "geographic_level": "_world"
+  },
+  {
+    "source_row": 11778,
+    "image_name": "889.jpg",
+    "question": "Order these countries from West to East based on their time zones: Morocco,  Turkey,  Bangladesh, Philippines.",
+    "correct_answer": "Morocco, Turkey, Bangladesh, Philippines",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Positional']",
+    "map_type": "_divisional",
+    "geographic_level": "_world"
+  },
+  {
+    "source_row": 11779,
+    "image_name": "889.jpg",
+    "question": "Rank the following countries from the lowest to highest time zone values:  United States,  Germany,  Vietnam,  Papua New Guinea.",
+    "correct_answer": "United States, Germany, Vietnam, Papua New Guinea",
+    "answer_type": "Ranking",
+    "ability_level": "L3",
+    "question_type": "['Comparative']",
+    "map_type": "_divisional",
     "geographic_level": "_world"
   }
 ]

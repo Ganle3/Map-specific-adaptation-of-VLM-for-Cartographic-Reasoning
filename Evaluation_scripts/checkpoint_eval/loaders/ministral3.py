@@ -98,7 +98,8 @@ class Backend:
             quantization_config=quantization, low_cpu_mem_usage=True,
         ).eval()
 
-    def generate(self, image_paths: list[Path], prompt: str, max_new_tokens: int) -> tuple[str, int]:
+    def generate(self, image_paths: list[Path], prompt: str, max_new_tokens: int,
+                 *, question: str | None = None) -> tuple[str, int]:
         messages = build_messages(image_paths, prompt, self.max_pixels)
         if len(image_paths) > 1:
             unbatched = self.tokenizer.apply_chat_template(

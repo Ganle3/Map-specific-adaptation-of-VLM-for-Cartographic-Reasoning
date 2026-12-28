@@ -40,6 +40,14 @@ default; pass the same explicit `--exclude-reasoning` flag to both commands.
 The newer `Datasets/Subset_MapVerse/Train_Test/MapVerse_test_2000.json` is a
 different curated split: all 2,000 rows are non-Reasoning, so it needs no
 exclusion flag. Do not conflate the two gold files in a comparison.
+The current revision retains all 8,000 training rows, including 502 Ranking
+rows. Its 2,000 test rows contain the other 152 Ranking questions from
+`MapVerse/data/typed_questions.csv`: 12 previously present plus 140 added in
+place of 140 Single Entity questions. The 140 additions use existing semantic
+L2/L3 annotations, come from 17 additional images, and do not overlap any
+training image. The test remains balanced at 400 questions per ability level.
+`Train_Test/MapVerse_train_test_10000.json` records the **original** split's
+summary, so its test answer-type and image counts predate this revision.
 
 The MapWise train sample contains one `template_no=43` row whose question is
 explicitly Yes/No and whose gold is `Yes`, despite its List tag. The offline
@@ -114,9 +122,17 @@ Use the same `--gold` file for inference and scoring. For VISQAM,
 root relative to `image_urls`; for MapVerse it is the directory containing
 `image_name` files. `--backend-module` selects a learnable-token backend
 implementing the same `Backend(...).generate(image_paths, prompt,
-max_new_tokens)` contract as `loaders/adapter_only.py`. The built-in relay
-backend supports the four `GRPO_relay` policy kinds, but requires a GPU
-regression before its numbers replace existing relay evaluations. Historical one-based
+max_new_tokens, question=original_question)` contract as `loaders/adapter_only.py`.
+The built-in `checkpoint_eval.loaders.relay` backend selects the trained policy
+from checkpoint metadata: adapter-only, decoder relay variants, encoder relay,
+or vision registers. Encoder relays and vision registers use the same learned
+parameters independently on each image, then preserve the image order in the
+decoder; evaluation can therefore accept multi-image FRIEDA examples even though
+these policies were trained with one image per question. This is an extension to
+a new input regime, not a training-validated guarantee of two-image accuracy.
+`--max-pixels` is a per-image cap and may be lowered for a multi-image GPU
+memory check, but cannot exceed the cap saved in the checkpoint.
+Run a one-image and two-image GPU smoke test before a full benchmark. Historical one-based
 `dataset_index` records are accepted only if their stored question exactly
 matches the corresponding gold-file question; score one checkpoint step per
 prediction file.
@@ -149,8 +165,10 @@ model-specific rerun wrappers instead target the original
 `original_models_three_datasets_nf4_1mp` root and default to `FRESH_RUN=1`:
 they move each selected pair's old `predictions.jsonl` and `report.json` to
 `.previous-<Slurm job ID>` files and write new results at the original paths.
-No Qwen Thinking files are touched. The previously completed Qwen Instruct
-FRIEDA report used a reasoning prompt, so this fresh run changes its protocol.
+The Qwen Thinking rerun also uses the new reasoning prompt, bringing its
+three datasets onto the same prompt protocol as the other reasoning baselines.
+The previously completed Qwen Instruct FRIEDA report used a reasoning prompt,
+so its fresh run changes to the direct-answer protocol.
 Each model/dataset pair writes `predictions.jsonl` and `report.json` under one
 model/dataset directory. The report contains strict accuracy by answer type,
 mean inference seconds, mean generated tokens, and separate FRIEDA judge time.
@@ -177,13 +195,19 @@ judge defaults to Euler's local Ministral-8B-Instruct-2410.
 three datasets (pairs 3-5) under the new direct-answer protocol. It explicitly
 uses the local scratch Qwen3-VL-8B-Instruct snapshot, because the evaluation
 container is offline and its dedicated HF cache need not contain that model.
+`original_qwen_thinking_three_datasets.sbatch` runs only Qwen Thinking's three
+datasets (pairs 0-2) with the new reasoning prompt, NF4/BF16 compute,
+10,000 generated tokens, and the same 1M-pixel image cap. It defaults to a
+fresh run with recoverable backups at the historical output paths. If its
+HF model ID is not cached in the offline container, set `QWEN_THINKING` to a
+complete local model directory when submitting.
 
 After the two Qwen baselines finish, separate Euler jobs
 `original_ministral_three_datasets.sbatch` and
 `original_gemma_three_datasets.sbatch` run pairs 6–8 and 9–11 respectively.
 They use the same driver, datasets, original output root, and `--resume` rules but have
 separate one-GPU allocations and Slurm logs. The Ministral job sets an isolated
-`PYTHONUSERBASE` in scratch; the Gemma job does not use it. All three wrappers
+`PYTHONUSERBASE` in scratch; the Gemma job does not use it. All four wrappers
 default to a fresh run even if an old report exists. The Gemma BF16 rerun
 retains the historical `original_models_three_datasets_nf4_1mp` output root:
 the active prediction/report paths are replaced, while old files are backed
@@ -208,6 +232,17 @@ tokens, the reasoning response style, and a separate checkpoint output root.
 `EVAL_LIMIT=N` runs a separate `smoke_N/` slice. For a pure base-plus-LoRA
 inference comparison against the original model's `adapter_only` loader, use
 the sibling PEFT directory with that loader instead of the `.pt` file.
+
+After the MapVerse test revision, use
+`Euler_results/VisionLoRA/debug50/jobs/refresh_mapverse_ranking152_six_models.sbatch`
+for the four original models and two adapter-only checkpoints. Its
+`checkpoint_eval/refresh_mapverse_test.py` helper verifies that an old run has
+2,000 error-free predictions with the same generation metadata and exactly
+1,860 IDs in common with the revised gold. It copies those 1,860 records to a
+new `mapverse_ranking152/` directory, resumes inference for the 140 new IDs,
+and recalculates the full 2,000-question report. Old predictions and reports
+remain intact. A partial or different old run fails rather than silently
+mixing experimental conditions.
 
 `eval_adapter_only_mapwise_extend600_checkpoint8000_three_datasets.sbatch`
 uses the same three-dataset protocol for the MapWise-extend600 rank-32

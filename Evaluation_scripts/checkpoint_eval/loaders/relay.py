@@ -1,4 +1,4 @@
-"""Qwen3-VL relay-policy checkpoint backend (adapter-only and learnable tokens).
+"""Qwen3-VL checkpoint backend for adapter-only and learnable-token policies.
 
 The relay model operations remain in Training_scripts/GRPO_relay because they
 define the trained architecture. This module only adapts them to the common
@@ -13,9 +13,11 @@ from pathlib import Path
 
 def _relay_modules():
     vlm_root = Path(__file__).resolve().parents[3]
+    training_root = vlm_root / "Training_scripts"
     relay_root = vlm_root / "Training_scripts" / "GRPO_relay"
-    if str(relay_root) not in sys.path:
-        sys.path.insert(0, str(relay_root))
+    for path in (training_root, relay_root, vlm_root / "SparseVLM_eliminateCONTEXT"):
+        if str(path) not in sys.path:
+            sys.path.insert(0, str(path))
     from evaluate_core import checkpoint_adapter_path, load_policy
     from continuous_cache_qwen3vl import _content_inputs, _resize_to_pixel_cap
     from rolling_sparse_qwen3vl import load_model
@@ -25,6 +27,11 @@ def _relay_modules():
     from Image_question_shared_relay.layout import build_prefill as shared_prefill
     from Image_question_CoT_shared_relay.layout import build_prefill as cot_prefill
     from Image_question_CoT_shared_relay.dynamic_decode import generate_with_cot_relay
+    from encoder_relay.policy import EncoderRelay
+    from encoder_relay.layout import build_prefill as encoder_prefill
+    from GRPO_register.policy import VisionRegisters
+    from GRPO_register.layout import build_prefill as register_prefill
+    from utils import qwen_lm
     return locals()
 
 
@@ -49,6 +56,8 @@ class Backend:
             "only_visual": ("after_vision_end", "visual_prefill", "generate_from_relays"),
             "image_question_shared": ("shared_dual_placement", "shared_prefill", "generate_from_relays"),
             "image_question_cot_shared": ("dynamic_cot_relay", "cot_prefill", "generate_with_cot_relay"),
+            "encoder_relay": ("vision_encoder", "encoder_prefill", "generate_from_relays"),
+            "vision_register": ("vision_encoder", "register_prefill", "generate_from_relays"),
         }
         if self.policy_kind not in placements:
             raise ValueError(f"Unsupported relay policy_kind: {self.policy_kind!r}")
@@ -59,9 +68,13 @@ class Backend:
         self.generator = self.ops[generator]
         self.relay_visible_scope = str(state.get("relay_visible_scope", "image_question"))
         self.relay_layer_mode = str(state.get("relay_layer_mode", "continuous"))
-        self.max_pixels = int(state.get("max_pixels", 1_000_000))
-        if max_pixels is not None and max_pixels != self.max_pixels:
-            raise ValueError("Requested max_pixels differs from relay checkpoint training metadata")
+        trained_max_pixels = int(state.get("max_pixels", 1_000_000))
+        self.max_pixels = trained_max_pixels if max_pixels is None else max_pixels
+        if self.max_pixels < 1 or self.max_pixels > trained_max_pixels:
+            raise ValueError(
+                f"Evaluation max_pixels must be in 1..{trained_max_pixels} "
+                "(the checkpoint's training cap)"
+            )
         self.model, self.processor = self.ops["load_model"](
             model_name or None,
             self.ops["checkpoint_adapter_path"](checkpoint),
@@ -76,9 +89,22 @@ class Backend:
             count = int(state.get("num_relay_tokens", 0))
             if count < 1:
                 raise ValueError("Relay checkpoint has invalid num_relay_tokens")
-            self.policy = self.ops["RelayModule"](
-                self.ops["decoder_hidden_size"](self.model), num_relays=count,
-            ).to(self.device).eval()
+            if self.policy_kind in {"encoder_relay", "vision_register"}:
+                vision_width = int(self.ops["qwen_lm"](self.model).model.visual.config.hidden_size)
+                if self.policy_kind == "encoder_relay":
+                    self.policy = self.ops["EncoderRelay"](
+                        self.ops["decoder_hidden_size"](self.model), vision_width,
+                        num_relays=count,
+                    )
+                else:
+                    self.policy = self.ops["VisionRegisters"](
+                        vision_width, num_registers=count,
+                    )
+            else:
+                self.policy = self.ops["RelayModule"](
+                    self.ops["decoder_hidden_size"](self.model), num_relays=count,
+                )
+            self.policy = self.policy.to(self.device).eval()
             loaded = self.ops["load_policy"](
                 self.policy, checkpoint, self.placement, self.policy_kind,
             )
@@ -86,7 +112,7 @@ class Backend:
                 raise ValueError("Loaded relay count differs from checkpoint metadata")
 
     def generate(self, image_paths: list[Path], prompt: str,
-                 max_new_tokens: int) -> tuple[str, int]:
+                 max_new_tokens: int, *, question: str | None = None) -> tuple[str, int]:
         import torch
         from PIL import Image
 
@@ -103,12 +129,20 @@ class Backend:
                 self.processor, images, prompt, self.device, self.max_pixels,
             )
             with torch.inference_mode():
-                global_features = self.ops["encode_global_image"](self.model, inputs)
-                if self.policy is None:
+                if self.policy_kind in {"encoder_relay", "vision_register"}:
+                    if not question:
+                        raise ValueError("Vision-token policies require the original question text")
+                    augmented, _ = self.builder(
+                        self.model, self.processor.tokenizer, inputs,
+                        self.policy, question, with_grad=False,
+                    )
+                elif self.policy is None:
+                    global_features = self.ops["encode_global_image"](self.model, inputs)
                     augmented, _ = self.ops["build_adapter_only_prefill"](
                         inputs, global_features,
                     )
                 else:
+                    global_features = self.ops["encode_global_image"](self.model, inputs)
                     builder_kwargs = {"with_grad": False}
                     if self.policy_kind == "image_question_cot_shared":
                         builder_kwargs["relay_visible_scope"] = self.relay_visible_scope

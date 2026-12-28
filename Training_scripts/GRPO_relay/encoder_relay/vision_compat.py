@@ -15,6 +15,35 @@ def legacy_vision(visual) -> bool:
     )
 
 
+def split_still_images(source_inputs: dict) -> list[dict]:
+    """Expose each image's contiguous Qwen patches without changing their order.
+
+    The learned vision parameters are shared across images, but each image
+    must keep its own grid/RoPE and its own visual attention segment.
+    """
+    grid = source_inputs["image_grid_thw"]
+    pixels = source_inputs["pixel_values"]
+    if grid.ndim != 2 or grid.shape[1] != 3 or grid.shape[0] < 1:
+        raise ValueError("Expected one or more image_grid_thw rows")
+    if source_inputs["input_ids"].shape[0] != 1:
+        raise ValueError("Encoder vision tokens require batch size one")
+    if any(int(row[0]) != 1 for row in grid):
+        raise ValueError("Encoder vision tokens support still images, not video")
+    counts = [int(row.prod()) for row in grid]
+    if sum(counts) != pixels.shape[0]:
+        raise ValueError("Image grids do not match the pixel patch count")
+    output = []
+    start = 0
+    for index, count in enumerate(counts):
+        output.append({
+            "input_ids": source_inputs["input_ids"],
+            "image_grid_thw": grid[index:index + 1],
+            "pixel_values": pixels[start:start + count],
+        })
+        start += count
+    return output
+
+
 def prepare_image(visual, source_inputs: dict):
     """Return patch states and native image RoPE for exactly one still image."""
     grid = source_inputs["image_grid_thw"]

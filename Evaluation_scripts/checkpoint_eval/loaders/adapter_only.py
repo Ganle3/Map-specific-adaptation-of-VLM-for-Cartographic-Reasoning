@@ -18,7 +18,8 @@ class Backend:
         self.thinking_mode = thinking_mode
         self.max_pixels = max_pixels
 
-    def generate(self, image_paths: list[Path], prompt: str, max_new_tokens: int) -> tuple[str, int]:
+    def generate(self, image_paths: list[Path], prompt: str, max_new_tokens: int,
+                 *, question: str | None = None) -> tuple[str, int]:
         if len(image_paths) == 1:
             return vlm.generate_response(
                 self.model, self.processor, image_paths[0], prompt,

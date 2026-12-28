@@ -11,7 +11,7 @@ from torch import nn
 from torch.utils.checkpoint import checkpoint
 from transformers.models.qwen3_vl.modeling_qwen3_vl import BaseModelOutputWithDeepstackFeatures
 
-from .vision_compat import extra_rope, join_rope, legacy_vision, prepare_image
+from .vision_compat import extra_rope, join_rope, legacy_vision, prepare_image, split_still_images
 
 
 class EncoderRelay(nn.Module):
@@ -45,12 +45,7 @@ class EncoderRelay(nn.Module):
 
     def encode(self, model, source_inputs: dict, question_positions: torch.Tensor,
                *, checkpoint_blocks: bool = False):
-        """Return native visual features conditioned on fixed question embeddings.
-
-        This version deliberately supports one still image and one question per
-        call, matching the current GRPO rollout unit. It fails closed on video
-        or multi-image input so the relay cannot silently mix image segments.
-        """
+        """Apply the same learned relays to every still image independently."""
         base = model.get_base_model() if hasattr(model, "get_base_model") else model
         visual = base.model.visual
         ids = source_inputs["input_ids"]
@@ -64,41 +59,47 @@ class EncoderRelay(nn.Module):
         question = base.get_input_embeddings()(ids[:, positions])[0]
         text = self.projector(question.to(self.projector.weight.dtype))
         text = text.to(dtype=visual.patch_embed.proj.weight.dtype)
-        relay = self.prototypes.to(dtype=text.dtype)
+        hidden_states = []
+        pooled_images = []
+        deepstack_images = []
+        for single_inputs in split_still_images(source_inputs):
+            # Reset to the same trained bank for each image. Do not carry
+            # transient relay states from map 1 into map 2.
+            relay = self.prototypes.to(dtype=text.dtype)
+            image, image_rope = prepare_image(visual, single_inputs)
+            relay_pos = torch.zeros((relay.shape[0], 2), device=image.device, dtype=torch.long)
+            text_pos = torch.stack((torch.zeros(text.shape[0], device=image.device,
+                                                dtype=torch.long),
+                                    torch.arange(text.shape[0], device=image.device,
+                                                 dtype=torch.long)), dim=1)
+            relay_rope = extra_rope(visual, relay, relay_pos)
+            text_rope = join_rope(relay_rope, extra_rope(visual, text, text_pos))
+            relay_image_rope = join_rope(relay_rope, image_rope)
+            deepstack = []
+            for index, block in enumerate(visual.blocks):
+                if (index + 1) % self.interval == 0:
+                    joint_text = self._run(block, torch.cat((relay, text)), text_rope,
+                                           checkpoint_blocks=checkpoint_blocks,
+                                           legacy=legacy_vision(visual))
+                    # Discard the text rows: only relay reads the fixed question.
+                    relay = joint_text[:relay.shape[0]]
+                    joint_image = self._run(block, torch.cat((relay, image)), relay_image_rope,
+                                            checkpoint_blocks=checkpoint_blocks,
+                                            legacy=legacy_vision(visual))
+                    relay, image = joint_image[:relay.shape[0]], joint_image[relay.shape[0]:]
+                else:
+                    image = self._run(block, image, image_rope,
+                                      checkpoint_blocks=checkpoint_blocks,
+                                      legacy=legacy_vision(visual))
+                if index in visual.deepstack_visual_indexes:
+                    deepstack.append(visual.deepstack_merger_list[
+                        visual.deepstack_visual_indexes.index(index)](image))
+            hidden_states.append(image)
+            pooled_images.append(visual.merger(image))
+            deepstack_images.append(deepstack)
 
-        image, image_rope = prepare_image(visual, source_inputs)
-
-        relay_pos = torch.zeros((relay.shape[0], 2), device=image.device, dtype=torch.long)
-        text_pos = torch.stack((torch.zeros(text.shape[0], device=image.device,
-                                            dtype=torch.long),
-                                torch.arange(text.shape[0], device=image.device,
-                                             dtype=torch.long)), dim=1)
-        relay_rope = extra_rope(visual, relay, relay_pos)
-        text_rope = join_rope(relay_rope, extra_rope(visual, text, text_pos))
-        relay_image_rope = join_rope(relay_rope, image_rope)
-        deepstack = []
-        for index, block in enumerate(visual.blocks):
-            if (index + 1) % self.interval == 0:
-                joint_text = self._run(block, torch.cat((relay, text)), text_rope,
-                                       checkpoint_blocks=checkpoint_blocks,
-                                       legacy=legacy_vision(visual))
-                # Discard the text rows: only relay reads the fixed question.
-                relay = joint_text[:relay.shape[0]]
-                joint_image = self._run(block, torch.cat((relay, image)), relay_image_rope,
-                                        checkpoint_blocks=checkpoint_blocks,
-                                        legacy=legacy_vision(visual))
-                relay, image = joint_image[:relay.shape[0]], joint_image[relay.shape[0]:]
-            else:
-                image = self._run(block, image, image_rope,
-                                  checkpoint_blocks=checkpoint_blocks,
-                                  legacy=legacy_vision(visual))
-            if index in visual.deepstack_visual_indexes:
-                deepstack.append(visual.deepstack_merger_list[
-                    visual.deepstack_visual_indexes.index(index)](image))
-
-        pooled = visual.merger(image)
-        features = BaseModelOutputWithDeepstackFeatures(
-            last_hidden_state=image, pooler_output=(pooled,),
-            deepstack_features=[(level,) for level in deepstack],
+        return BaseModelOutputWithDeepstackFeatures(
+            last_hidden_state=torch.cat(hidden_states, dim=0),
+            pooler_output=tuple(pooled_images),
+            deepstack_features=[tuple(level) for level in zip(*deepstack_images)],
         )
-        return features
