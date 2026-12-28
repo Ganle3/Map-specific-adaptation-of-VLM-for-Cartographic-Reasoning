@@ -233,16 +233,17 @@ tokens, the reasoning response style, and a separate checkpoint output root.
 inference comparison against the original model's `adapter_only` loader, use
 the sibling PEFT directory with that loader instead of the `.pt` file.
 
-After the MapVerse test revision, use
-`Euler_results/VisionLoRA/debug50/jobs/refresh_mapverse_ranking152_six_models.sbatch`
-for the four original models and two adapter-only checkpoints. Its
-`checkpoint_eval/refresh_mapverse_test.py` helper verifies that an old run has
-2,000 error-free predictions with the same generation metadata and exactly
-1,860 IDs in common with the revised gold. It copies those 1,860 records to a
-new `mapverse_ranking152/` directory, resumes inference for the 140 new IDs,
-and recalculates the full 2,000-question report. Old predictions and reports
-remain intact. A partial or different old run fails rather than silently
-mixing experimental conditions.
+For the 140 newly added Ranking questions, use
+`Euler_results/VisionLoRA/debug50/jobs/eval_mapverse_new140_six_models.sbatch`.
+It uses the pinned `datasets/mapverse_new140_source_rows.json` manifest to
+select the 140 new IDs into a standalone gold subset, then
+generates fresh predictions with the current `direct` prompt for Qwen Instruct
+and current `reasoning` prompt for the other five models. Each model gets a
+separate 140-question report and output directory. This does not produce a
+revised 2,000-question report; no old answers or prompt metadata are reused.
+The older `refresh_mapverse_ranking152_six_models.sbatch` would mix old and
+new generations unless the old prompt settings are verified, so do not use it
+for a uniform current-prompt comparison.
 
 `eval_adapter_only_mapwise_extend600_checkpoint8000_three_datasets.sbatch`
 uses the same three-dataset protocol for the MapWise-extend600 rank-32
