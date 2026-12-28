@@ -132,8 +132,9 @@ standalone `test_sample.py` is superseded by `infer.py --limit 1` plus
 
 `Euler_results/VisionLoRA/debug50/jobs/original_models_three_datasets.sbatch`
 runs one 120-hour Slurm job on one RTX 4090, processing four original models by
-three gold files sequentially. It uses NF4 4-bit base weights with BF16
-compute and double quantization, no adapter, greedy generation, and a
+three gold files sequentially. Qwen and Ministral use NF4 4-bit base weights
+with BF16 compute and double quantization; Gemma 4 uses unquantized BF16
+weights. All use no adapter, greedy generation, and a
 1,000,000-pixel cap on each source image before model preprocessing. The
 output budget is 10,000 tokens for Qwen3-VL-8B-Thinking,
 Ministral-3-8B-Reasoning-2512, and Gemma-4-E4B-it; Qwen3-VL-8B-Instruct
@@ -142,11 +143,15 @@ three receive a visible-reasoning prompt. Gemma's chat-template thinking mode
 is enabled; Qwen Thinking and Ministral use their native/default mode plus
 the visible-reasoning prompt. These settings request, but cannot guarantee,
 reasoning text for every question. `response_style` is recorded in each
-prediction and checked on resume. New runs use the
-`original_models_three_datasets_nf4_1mp_modes_v2` output root so previous
-reports and predictions remain untouched. The previously completed Qwen
-Instruct FRIEDA report used a reasoning prompt and must be rerun for the
-direct-answer protocol. Each model/dataset pair writes `predictions.jsonl` and `report.json` under one
+prediction and checked on resume. The shared driver defaults to the
+`original_models_three_datasets_nf4_1mp_modes_v2` output root. The three
+model-specific rerun wrappers instead target the original
+`original_models_three_datasets_nf4_1mp` root and default to `FRESH_RUN=1`:
+they move each selected pair's old `predictions.jsonl` and `report.json` to
+`.previous-<Slurm job ID>` files and write new results at the original paths.
+No Qwen Thinking files are touched. The previously completed Qwen Instruct
+FRIEDA report used a reasoning prompt, so this fresh run changes its protocol.
+Each model/dataset pair writes `predictions.jsonl` and `report.json` under one
 model/dataset directory. The report contains strict accuracy by answer type,
 mean inference seconds, mean generated tokens, and separate FRIEDA judge time.
 An `EVAL_LIMIT` smoke test uses the same FRIEDA judge as the full run.
@@ -168,15 +173,48 @@ the isolated scratch user base uses `mistral-common[image]==1.10.0`; Gemma 4
 needs a Transformers build exporting `AutoModelForMultimodalLM`. The FRIEDA
 judge defaults to Euler's local Ministral-8B-Instruct-2410.
 
+`original_qwen_instruct_three_datasets.sbatch` runs only Qwen Instruct's
+three datasets (pairs 3-5) under the new direct-answer protocol. It explicitly
+uses the local scratch Qwen3-VL-8B-Instruct snapshot, because the evaluation
+container is offline and its dedicated HF cache need not contain that model.
+
 After the two Qwen baselines finish, separate Euler jobs
 `original_ministral_three_datasets.sbatch` and
 `original_gemma_three_datasets.sbatch` run pairs 6–8 and 9–11 respectively.
-They use the same driver, datasets, new output root, and `--resume` rules but have
+They use the same driver, datasets, original output root, and `--resume` rules but have
 separate one-GPU allocations and Slurm logs. The Ministral job sets an isolated
-`PYTHONUSERBASE` in scratch; the Gemma job does not use it. Both jobs leave the
-Qwen prediction files and reports untouched. They also skip any of their own
-model/dataset pairs that already have a nonempty `report.json`, preserving
-completed reports across resubmissions.
+`PYTHONUSERBASE` in scratch; the Gemma job does not use it. All three wrappers
+default to a fresh run even if an old report exists. The Gemma BF16 rerun
+retains the historical `original_models_three_datasets_nf4_1mp` output root:
+the active prediction/report paths are replaced, while old files are backed
+up as `.previous-<Slurm job ID>` before inference starts. For a restart after an
+interruption, submit with `--export=ALL,FRESH_RUN=0`: `infer.py --resume` then
+skips completed rows while the evaluator regenerates each pair's report.
+For a Ministral restart after a FRIEDA multi-image failure, use
+`--export=ALL,FRESH_RUN=0,RESUME_FROM_PAIR=8` with
+`original_ministral_three_datasets.sbatch`. The Ministral loader obtains
+variable-size multi-image arrays without forcing an early NumPy stack, pads
+the processed pixel tensors only on the right/bottom, and passes the original
+per-image `image_sizes` to Pixtral. This resumes the existing FRIEDA prediction
+JSONL without touching completed MapWise/MapVerse pairs or rescoring them.
+
+`eval_adapter_only_mapverse8000_checkpoint8000_three_datasets.sbatch` evaluates
+the MapVerse-trained rank-32 adapter-only checkpoint at step 8000 on the same
+MapWise, MapVerse, and FRIEDA gold files. It passes the native
+`checkpoint-8000.pt` to `checkpoint_eval.loaders.relay`, which locates the
+sibling `checkpoint-8000/` PEFT adapter and uses the training-side native
+Qwen prefill. The job uses NF4/BF16, a 1M source-pixel cap, 10,000 generated
+tokens, the reasoning response style, and a separate checkpoint output root.
+`EVAL_LIMIT=N` runs a separate `smoke_N/` slice. For a pure base-plus-LoRA
+inference comparison against the original model's `adapter_only` loader, use
+the sibling PEFT directory with that loader instead of the `.pt` file.
+
+`eval_adapter_only_mapwise_extend600_checkpoint8000_three_datasets.sbatch`
+uses the same three-dataset protocol for the MapWise-extend600 rank-32
+adapter-only checkpoint at step 8000. It loads the training-native
+`checkpoint-8000.pt` together with its sibling PEFT adapter directory, and
+writes to a separate `adapter_only_mapwise_extend600_23911083_checkpoint8000_nf4_1mp_reasoning`
+benchmark root. The same `EVAL_LIMIT=N` smoke-run and resume behavior apply.
 
 ## Legacy `GRPO_ablation` audit
 

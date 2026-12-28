@@ -37,6 +37,45 @@ def build_messages(paths: list[Path], prompt: str,
     }]
 
 
+def pad_multi_image_inputs(tokenized, torch):
+    """Batch variable-size Pixtral images without changing their true sizes.
+
+    MistralCommonBackend's ``return_tensors='pt'`` stacks its processed
+    images directly, which fails when a FRIEDA question has maps with
+    different shapes. Its list output retains each image and image_sizes.
+    Pixtral uses image_sizes to ignore the right/bottom tensor padding.
+    """
+    images = tokenized.get("pixel_values")
+    if not isinstance(images, list) or not images:
+        raise ValueError("MistralCommonBackend did not return an image list")
+    sizes = tokenized.get("image_sizes")
+    if sizes is None or len(sizes) != len(images):
+        raise ValueError("Missing or mismatched Mistral image_sizes")
+    tensors = [torch.as_tensor(image) for image in images]
+    if any(tensor.ndim != 3 for tensor in tensors):
+        raise ValueError("Expected channel-first Mistral image arrays")
+    if any(tuple(map(int, size)) != tuple(tensor.shape[-2:])
+           for size, tensor in zip(sizes, tensors)):
+        raise ValueError("Mistral image_sizes do not match pixel arrays")
+    height = max(tensor.shape[-2] for tensor in tensors)
+    width = max(tensor.shape[-1] for tensor in tensors)
+    result = {}
+    for key, value in tokenized.items():
+        if key in {"pixel_values", "image_sizes"}:
+            continue
+        tensor = torch.as_tensor(value)
+        if key in {"input_ids", "attention_mask"} and tensor.ndim == 1:
+            tensor = tensor.unsqueeze(0)
+        result[key] = tensor
+    result["pixel_values"] = torch.stack([
+        torch.nn.functional.pad(tensor, (0, width - tensor.shape[-1],
+                                         0, height - tensor.shape[-2]))
+        for tensor in tensors
+    ])
+    result["image_sizes"] = torch.as_tensor(sizes, dtype=torch.long)
+    return result
+
+
 class Backend:
     def __init__(self, model_name: str, checkpoint: Path | None, *, load_in_4bit: bool,
                  thinking_mode: str, max_pixels: int | None = None):
@@ -60,10 +99,18 @@ class Backend:
         ).eval()
 
     def generate(self, image_paths: list[Path], prompt: str, max_new_tokens: int) -> tuple[str, int]:
-        tokenized = self.tokenizer.apply_chat_template(
-            build_messages(image_paths, prompt, self.max_pixels), return_tensors="pt", return_dict=True,
-        )
-        tokenized = tokenized.to(device=self.model.device)
+        messages = build_messages(image_paths, prompt, self.max_pixels)
+        if len(image_paths) > 1:
+            unbatched = self.tokenizer.apply_chat_template(
+                messages, return_tensors=None, return_dict=True,
+            )
+            tokenized = pad_multi_image_inputs(unbatched, self.torch)
+            tokenized = {key: value.to(device=self.model.device)
+                         for key, value in tokenized.items()}
+        else:
+            tokenized = self.tokenizer.apply_chat_template(
+                messages, return_tensors="pt", return_dict=True,
+            ).to(device=self.model.device)
         pixels = tokenized.get("pixel_values")
         if pixels is None:
             raise ValueError("MistralCommonBackend did not return pixel_values")
