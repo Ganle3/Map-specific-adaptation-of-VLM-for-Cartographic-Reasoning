@@ -8,7 +8,9 @@ from statistics import mean
 from typing import Any, Mapping
 
 
-EXTRA_METRICS = ("entity_f1", "rwp", "absolute_percentage_error")
+EXTRA_METRICS = (
+    "entity_f1", "entity_precision", "entity_recall", "rwp", "absolute_percentage_error",
+)
 
 
 def _finite_nonnegative(value: Any) -> float | None:
@@ -87,4 +89,14 @@ def summarize(rows: list[Mapping[str, Any]], skipped_gold: Mapping[str, int]) ->
             result[f"by_{field}"] = {
                 name: summarize_group(group) for name, group in sorted(groups.items())
             }
+    intersections: dict[str, dict[str, list[Mapping[str, Any]]]] = defaultdict(lambda: defaultdict(list))
+    for row in rows:
+        level = row.get("ability_level")
+        if level not in (None, ""):
+            intersections[str(level)][str(row.get("answer_type", "unknown"))].append(row)
+    if intersections:
+        result["by_ability_level_and_answer_type"] = {
+            level: {kind: summarize_group(group) for kind, group in sorted(kinds.items())}
+            for level, kinds in sorted(intersections.items())
+        }
     return result

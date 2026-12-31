@@ -36,6 +36,19 @@ def _relay_modules():
     return locals()
 
 
+def selected_relay_rows(components: str, count: int) -> slice | None:
+    """Select a contiguous half of the trained eight-token Relay3 bank."""
+    if components == "adapter_relay_first4":
+        if count != 8:
+            raise ValueError("First-four ablation requires exactly eight trained relay tokens")
+        return slice(0, 4)
+    if components == "adapter_relay_last4":
+        if count != 8:
+            raise ValueError("Last-four ablation requires exactly eight trained relay tokens")
+        return slice(4, 8)
+    return None
+
+
 class Backend:
     def __init__(self, model_name: str, checkpoint: Path | None, *,
                  load_in_4bit: bool, thinking_mode: str, max_pixels: int | None = None,
@@ -46,8 +59,12 @@ class Backend:
             raise ValueError("Relay backend requires a .pt checkpoint")
         if thinking_mode != "auto":
             raise ValueError("Relay backend uses the trained prompt protocol; thinking_mode must be auto")
-        if checkpoint_components not in {"full", "relay_only"}:
-            raise ValueError("checkpoint_components must be full or relay_only")
+        supported_components = {
+            "full", "relay_only", "adapter_only",
+            "adapter_relay_first4", "adapter_relay_last4",
+        }
+        if checkpoint_components not in supported_components:
+            raise ValueError(f"checkpoint_components must be one of {sorted(supported_components)}")
         checkpoint = Path(checkpoint).expanduser().resolve()
         if not checkpoint.is_file() or checkpoint.suffix != ".pt":
             raise FileNotFoundError(f"Expected a relay .pt checkpoint: {checkpoint}")
@@ -67,12 +84,19 @@ class Backend:
             raise ValueError(f"Unsupported relay policy_kind: {self.policy_kind!r}")
         if checkpoint_components == "relay_only" and self.policy_kind == "adapter_only":
             raise ValueError("adapter_only checkpoint has no relay policy to load")
+        if checkpoint_components in {"adapter_relay_first4", "adapter_relay_last4"} and (
+            self.policy_kind != "image_question_cot_shared"
+        ):
+            raise ValueError("First/last-four ablations require a decoder Relay3 checkpoint")
+        selected_rows = selected_relay_rows(
+            checkpoint_components, int(state.get("num_relay_tokens", 0))
+        )
         self.checkpoint_components = checkpoint_components
         self.placement, builder, generator = placements[self.policy_kind]
         if state.get("placement") != self.placement:
             raise ValueError("Relay checkpoint placement does not match policy_kind")
         self.builder = self.ops[builder] if builder else None
-        self.generator = self.ops[generator]
+        self.generator = self.ops["generate_from_relays" if checkpoint_components == "adapter_only" else generator]
         self.relay_visible_scope = str(state.get("relay_visible_scope", "image_question"))
         self.relay_layer_mode = str(state.get("relay_layer_mode", "continuous"))
         trained_max_pixels = int(state.get("max_pixels", 1_000_000))
@@ -108,7 +132,7 @@ class Backend:
             parameter.requires_grad_(False)
         self.device = self.model.get_input_embeddings().weight.device
         self.policy = None
-        if self.policy_kind != "adapter_only":
+        if self.policy_kind != "adapter_only" and checkpoint_components != "adapter_only":
             count = int(state.get("num_relay_tokens", 0))
             if count < 1:
                 raise ValueError("Relay checkpoint has invalid num_relay_tokens")
@@ -133,6 +157,12 @@ class Backend:
             )
             if int(loaded.get("num_relay_tokens", -1)) != count:
                 raise ValueError("Loaded relay count differs from checkpoint metadata")
+            if selected_rows is not None:
+                selected = self.policy.prototypes[selected_rows]
+                # Slice *after* validating and loading the complete trained bank.
+                # Keep the original order of the chosen four learned embeddings.
+                self.policy.prototypes = torch.nn.Parameter(selected.detach().clone(), requires_grad=False)
+                self.policy.num_prototypes = 4
 
     def generate(self, image_paths: list[Path], prompt: str,
                  max_new_tokens: int, *, question: str | None = None) -> tuple[str, int]:

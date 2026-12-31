@@ -196,12 +196,15 @@ def _score_listing(gold: str, pred: str, country: Any) -> dict[str, Any]:
             gold=sorted(g) if g is not None else None,
             pred=sorted(p) if p is not None else None,
             note=f"gold_parse={gold_status}; prediction_parse={pred_status}",
-            entity_f1=0.0,
+            entity_f1=0.0, entity_precision=0.0, entity_recall=0.0,
         )
     f1 = _entity_f1(g, p)
+    overlap = len(g & p)
     return _base_result(
         score=f1, strict=g == p, metric="listing_entity_f1",
         gold=sorted(g), pred=sorted(p), entity_f1=f1,
+        entity_precision=overlap / len(p) if p else 0.0,
+        entity_recall=overlap / len(g) if g else 0.0,
         gold_parse_status=gold_status, prediction_parse_status=pred_status,
     )
 

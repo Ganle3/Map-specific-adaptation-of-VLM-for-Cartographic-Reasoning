@@ -34,8 +34,9 @@ def main() -> None:
     parser.add_argument("--checkpoint", type=Path)
     parser.add_argument("--backend-module", default="checkpoint_eval.loaders.adapter_only",
                         help="Python module exposing Backend; use a scheme-specific module for learnable tokens")
-    parser.add_argument("--checkpoint-components", choices=("full", "relay_only"),
-                        default="full", help="Relay checkpoint ablation: include or skip its LoRA adapter")
+    parser.add_argument("--checkpoint-components", choices=(
+        "full", "relay_only", "adapter_only", "adapter_relay_first4", "adapter_relay_last4",
+    ), default="full", help="Relay checkpoint component ablation")
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--max-new-tokens", type=int, default=500)
     parser.add_argument("--max-pixels", type=int, default=None,
@@ -58,7 +59,7 @@ def main() -> None:
     if args.checkpoint_components != "full" and (
         args.backend_module != "checkpoint_eval.loaders.relay" or args.checkpoint is None
     ):
-        parser.error("--checkpoint-components relay_only requires the relay backend and --checkpoint")
+        parser.error("Non-full --checkpoint-components requires the relay backend and --checkpoint")
     if args.max_new_tokens < 1:
         parser.error("--max-new-tokens must be positive")
     if args.max_pixels is not None and args.max_pixels < 1:

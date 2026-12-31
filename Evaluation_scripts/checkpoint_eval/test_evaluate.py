@@ -111,6 +111,24 @@ class CheckpointEvaluationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "question does not match"):
             self.run_case("mapverse", gold, predictions)
 
+    def test_mapverse_list_precision_recall_include_missing_final(self):
+        gold = [
+            {"source_row": 1, "question": "List them", "correct_answer": "Alpha, Beta",
+             "answer_type": "Listing", "ability_level": "L2"},
+            {"source_row": 2, "question": "List more", "correct_answer": "Gamma, Delta",
+             "answer_type": "Listing", "ability_level": "L2"},
+        ]
+        predictions = [
+            {"sample_id": "1", "raw_response": "Final answer: Alpha", "final_answer": "Alpha"},
+            {"sample_id": "2", "raw_response": "No final answer"},
+        ]
+        summary = self.run_case("mapverse", gold, predictions)["summary"]
+        listing = summary["by_answer_type"]["Listing"]
+        self.assertEqual(listing["entity_precision"]["count"], 2)
+        self.assertEqual(listing["entity_precision"]["mean"], 0.5)
+        self.assertEqual(listing["entity_recall"]["mean"], 0.25)
+        self.assertEqual(summary["by_ability_level_and_answer_type"]["L2"]["Listing"]["total"], 2)
+
     def test_frieda_cardinal_tolerance(self):
         gold = [{"question_ref": "q_1", "question_text": "Direction?",
                  "expected_answer": "North", "answer_type": "cardinal"}]

@@ -65,6 +65,10 @@ MapVerse Listing is interpreted as a set of comma/semicolon-separated items;
 unparseable or semantically phrased lists need a curated rule before being
 included in a publication-quality comparison. The current deterministic rule
 does not silently invoke an LLM judge for them.
+For List questions the offline report also includes entity precision, recall,
+and F1; for Rank it includes RWP. Missing final answers receive zero on these
+supplementary list/rank metrics, so their means use the complete type-specific
+gold denominator rather than only parseable predictions.
 
 Online GRPO `binary` reward equals strict 0/1. `continuous` reward retains
 partial-credit rules (MapWise count ratio, continuous-range IoU, List F1,
@@ -151,6 +155,28 @@ decoder relay tokens (`r8`), not four. Its two Euler wrappers are
 `eval_relay3_mapwise2131_6000_full_three_datasets.sbatch` and
 `eval_relay3_mapwise2131_6000_relay_only_three_datasets.sbatch`; both use the
 shared `evaluate_learnable_checkpoint_three_datasets.sh` driver.
+
+The same checkpoint also supports three adapter-preserving ablations:
+`adapter_only` loads the trained LoRA but inserts no relay; `adapter_relay_first4`
+and `adapter_relay_last4` load the same LoRA and respectively insert rows 0–3
+or 4–7 of the eight learned decoder relay embeddings. The complete policy
+state is validated before a half-bank is selected; the first and last four
+are original checkpoint rows, not newly initialized tokens. These conditions
+have separate Euler wrappers named
+`eval_relay3_mapwise2131_6000_adapter_*_three_datasets.sbatch` and independent
+output directories. They test inference-time contributions of jointly trained
+components, not the performance of independently trained four-token models.
+For datasets with ability labels, reports include `by_ability_level` and the
+cross-tab `by_ability_level_and_answer_type`; cells retain the same strict
+accuracy, supplementary metrics, and efficiency inclusion rules as `overall`.
+After all four conditions finish for a dataset, run
+`checkpoint_eval/compare_ablations.py --full FULL/report.json --adapter-only
+ADAPTER/report.json --first4 FIRST/report.json --last4 LAST/report.json
+--output comparison.csv`. This compares matched questions and settings before
+writing per-group accuracy deltas versus both full and adapter-only. The
+comparison rejects incomplete predictions or mismatched gold files, prompts,
+models, generation limits, judge settings, and group denominators. Run it
+separately for MapWise, MapVerse, and FRIEDA.
 
 The historical `run_frieda.py`, `run_mapwise.py`, and `GRPO_ablation` scripts
 remain temporarily for GPU regression and old Euler jobs. The new scoring and

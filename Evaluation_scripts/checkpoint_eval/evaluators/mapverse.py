@@ -21,7 +21,8 @@ def evaluate(sample: Mapping[str, Any], raw: str, final: str, judge: Any = None)
         "evaluation_note": scored.get("evaluation_note", ""),
     }
     if scored["effective_answer_type"] == "list":
-        result["entity_f1"] = scored.get("entity_f1")
+        for metric in ("entity_f1", "entity_precision", "entity_recall"):
+            result[metric] = scored.get(metric, 0.0)
     elif scored["effective_answer_type"] == "rank":
-        result["rwp"] = scored.get("rwp")
+        result["rwp"] = scored.get("rwp", 0.0)
     return result

@@ -69,7 +69,9 @@ def run_settings(records: list[dict]) -> dict:
         type(settings["max_pixels"]) is not int or settings["max_pixels"] < 1
     ):
         raise ValueError("Invalid max_pixels in prediction metadata")
-    if settings["checkpoint_components"] not in {"full", "relay_only"}:
+    if settings["checkpoint_components"] not in {
+        "full", "relay_only", "adapter_only", "adapter_relay_first4", "adapter_relay_last4",
+    }:
         raise ValueError("Invalid checkpoint_components in prediction metadata")
     for row in records:
         if any((name not in row and name != "checkpoint_components")
