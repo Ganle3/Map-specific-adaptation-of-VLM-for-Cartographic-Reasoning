@@ -42,6 +42,8 @@ class RefreshMapVerseTest(unittest.TestCase):
     def test_rejects_mixed_settings_and_error_rows(self):
         with self.assertRaisesRegex(ValueError, "mix inference settings"):
             run_settings([record("1"), record("2", max_new_tokens=500)])
+        with self.assertRaisesRegex(ValueError, "mix inference settings"):
+            run_settings([record("1"), record("2", checkpoint_components="relay_only")])
         with self.assertRaisesRegex(ValueError, "inference error"):
             run_settings([record("1", error="OOM")])
 

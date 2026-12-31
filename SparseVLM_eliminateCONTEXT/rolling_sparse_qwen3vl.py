@@ -358,6 +358,23 @@ def run(model, processor, image_path: Path, question: str, cfg: RollingConfig) -
             "final_answer": _extract_final_answer(final_text), "final_text": final_text}
 
 
+def _matches_adapter_base(model_name: str, adapter_base: str) -> bool:
+    """Accept a local snapshot of the named base without trusting arbitrary paths."""
+    if model_name == adapter_base:
+        return True
+    local = Path(model_name)
+    if not local.is_dir() or local.name != adapter_base.rsplit("/", 1)[-1]:
+        return False
+    config_file = local / "config.json"
+    if not config_file.is_file():
+        return False
+    try:
+        config = json.loads(config_file.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return False
+    return config.get("model_type") == "qwen3_vl"
+
+
 def load_model(model_name: str | None, adapter_path: Path | None, *, load_in_4bit: bool = False):
     import torch
     # The project's 4-bit Unsloth checkpoints patch Transformers at import time.
@@ -374,7 +391,7 @@ def load_model(model_name: str | None, adapter_path: Path | None, *, load_in_4bi
         adapter_base = json.loads(config_file.read_text(encoding="utf-8")).get("base_model_name_or_path")
         if model_name is None:
             model_name = adapter_base
-        elif adapter_base and model_name != adapter_base:
+        elif adapter_base and not _matches_adapter_base(model_name, adapter_base):
             raise ValueError(f"Adapter expects base {adapter_base!r}, but --model is {model_name!r}.")
     model_name = model_name or "Qwen/Qwen3-VL-8B-Thinking"
     # torchrun launches one complete quantized model replica per GPU.  An

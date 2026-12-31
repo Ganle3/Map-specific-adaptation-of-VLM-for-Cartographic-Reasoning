@@ -7,6 +7,7 @@ checkpoint inference interface; it never scores predictions.
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -20,7 +21,7 @@ def _relay_modules():
             sys.path.insert(0, str(path))
     from evaluate_core import checkpoint_adapter_path, load_policy
     from continuous_cache_qwen3vl import _content_inputs, _resize_to_pixel_cap
-    from rolling_sparse_qwen3vl import load_model
+    from rolling_sparse_qwen3vl import _matches_adapter_base, load_model
     from relay_module import RelayModule
     from utils import build_adapter_only_prefill, decoder_hidden_size, encode_global_image, generate_from_relays
     from only_visual_relay.layout import build_prefill as visual_prefill
@@ -37,13 +38,16 @@ def _relay_modules():
 
 class Backend:
     def __init__(self, model_name: str, checkpoint: Path | None, *,
-                 load_in_4bit: bool, thinking_mode: str, max_pixels: int | None = None):
+                 load_in_4bit: bool, thinking_mode: str, max_pixels: int | None = None,
+                 checkpoint_components: str = "full"):
         import torch
 
         if checkpoint is None:
             raise ValueError("Relay backend requires a .pt checkpoint")
         if thinking_mode != "auto":
             raise ValueError("Relay backend uses the trained prompt protocol; thinking_mode must be auto")
+        if checkpoint_components not in {"full", "relay_only"}:
+            raise ValueError("checkpoint_components must be full or relay_only")
         checkpoint = Path(checkpoint).expanduser().resolve()
         if not checkpoint.is_file() or checkpoint.suffix != ".pt":
             raise FileNotFoundError(f"Expected a relay .pt checkpoint: {checkpoint}")
@@ -61,6 +65,9 @@ class Backend:
         }
         if self.policy_kind not in placements:
             raise ValueError(f"Unsupported relay policy_kind: {self.policy_kind!r}")
+        if checkpoint_components == "relay_only" and self.policy_kind == "adapter_only":
+            raise ValueError("adapter_only checkpoint has no relay policy to load")
+        self.checkpoint_components = checkpoint_components
         self.placement, builder, generator = placements[self.policy_kind]
         if state.get("placement") != self.placement:
             raise ValueError("Relay checkpoint placement does not match policy_kind")
@@ -75,10 +82,26 @@ class Backend:
                 f"Evaluation max_pixels must be in 1..{trained_max_pixels} "
                 "(the checkpoint's training cap)"
             )
+        if checkpoint_components == "relay_only":
+            adapter_config = checkpoint.with_suffix("") / "adapter_config.json"
+            if not adapter_config.is_file():
+                raise FileNotFoundError(
+                    f"Relay-only evaluation still needs base-model metadata: {adapter_config}"
+                )
+            expected_base = json.loads(adapter_config.read_text(encoding="utf-8")).get(
+                "base_model_name_or_path"
+            )
+            if not expected_base or not model_name or not self.ops["_matches_adapter_base"](
+                model_name, expected_base
+            ):
+                raise ValueError(
+                    f"Relay checkpoint expects base {expected_base!r}, but --model is {model_name!r}"
+                )
+            adapter_path = None
+        else:
+            adapter_path = self.ops["checkpoint_adapter_path"](checkpoint)
         self.model, self.processor = self.ops["load_model"](
-            model_name or None,
-            self.ops["checkpoint_adapter_path"](checkpoint),
-            load_in_4bit=load_in_4bit,
+            model_name or None, adapter_path, load_in_4bit=load_in_4bit,
         )
         self.model.eval()
         for parameter in self.model.parameters():

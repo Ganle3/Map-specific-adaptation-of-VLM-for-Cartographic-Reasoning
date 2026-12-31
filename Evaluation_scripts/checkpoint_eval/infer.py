@@ -34,6 +34,8 @@ def main() -> None:
     parser.add_argument("--checkpoint", type=Path)
     parser.add_argument("--backend-module", default="checkpoint_eval.loaders.adapter_only",
                         help="Python module exposing Backend; use a scheme-specific module for learnable tokens")
+    parser.add_argument("--checkpoint-components", choices=("full", "relay_only"),
+                        default="full", help="Relay checkpoint ablation: include or skip its LoRA adapter")
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--max-new-tokens", type=int, default=500)
     parser.add_argument("--max-pixels", type=int, default=None,
@@ -53,6 +55,10 @@ def main() -> None:
     parser.add_argument("--exclude-reasoning", action="store_true",
                         help="Explicitly omit MapVerse Reasoning rows; required for unfiltered original split")
     args = parser.parse_args()
+    if args.checkpoint_components != "full" and (
+        args.backend_module != "checkpoint_eval.loaders.relay" or args.checkpoint is None
+    ):
+        parser.error("--checkpoint-components relay_only requires the relay backend and --checkpoint")
     if args.max_new_tokens < 1:
         parser.error("--max-new-tokens must be positive")
     if args.max_pixels is not None and args.max_pixels < 1:
@@ -80,9 +86,11 @@ def main() -> None:
                 "max_pixels": args.max_pixels,
                 "exclude_reasoning": args.exclude_reasoning,
                 "response_style": args.response_style,
+                "checkpoint_components": args.checkpoint_components,
             }
             for field, value in expected.items():
-                if record.get(field, "legacy" if field == "response_style" else None) != value:
+                legacy_default = {"response_style": "legacy", "checkpoint_components": "full"}.get(field)
+                if record.get(field, legacy_default) != value:
                     parser.error(f"Resume settings differ at line {line_number}: {field}")
             sample_id = str(record.get("sample_id", ""))
             if not sample_id or sample_id in completed:
@@ -101,6 +109,8 @@ def main() -> None:
                       "thinking_mode": args.thinking_mode}
     if args.max_pixels is not None:
         backend_kwargs["max_pixels"] = args.max_pixels
+    if args.backend_module == "checkpoint_eval.loaders.relay":
+        backend_kwargs["checkpoint_components"] = args.checkpoint_components
     backend = backend_type(args.model, args.checkpoint, **backend_kwargs)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("a" if args.resume else "w", encoding="utf-8") as stream:
@@ -138,6 +148,7 @@ def main() -> None:
                 "max_pixels": args.max_pixels,
                 "exclude_reasoning": args.exclude_reasoning,
                 "response_style": args.response_style,
+                "checkpoint_components": args.checkpoint_components,
                 "visible_reasoning": visible_reasoning,
                 "error": error,
             }

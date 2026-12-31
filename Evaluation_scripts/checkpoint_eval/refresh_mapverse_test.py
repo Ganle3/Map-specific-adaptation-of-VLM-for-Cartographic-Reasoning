@@ -24,8 +24,12 @@ from checkpoint_eval.datasets.gold import load_gold  # noqa: E402
 SETTINGS = (
     "dataset", "model", "checkpoint", "backend_module", "load_in_4bit",
     "max_new_tokens", "thinking_mode", "max_pixels", "exclude_reasoning",
-    "response_style",
+    "response_style", "checkpoint_components",
 )
+
+
+def _setting(row: dict, name: str):
+    return row.get(name, "full") if name == "checkpoint_components" else row[name]
 
 
 def read_records(path: Path) -> list[dict]:
@@ -48,10 +52,11 @@ def read_records(path: Path) -> list[dict]:
 
 def run_settings(records: list[dict]) -> dict:
     first = records[0]
-    missing = [name for name in SETTINGS if name not in first]
+    missing = [name for name in SETTINGS
+               if name not in first and name != "checkpoint_components"]
     if missing:
         raise ValueError(f"Prediction metadata is missing {missing}; cannot prove reuse settings")
-    settings = {name: first[name] for name in SETTINGS}
+    settings = {name: _setting(first, name) for name in SETTINGS}
     if settings["dataset"] != "mapverse":
         raise ValueError("Only MapVerse predictions can be refreshed here")
     if not settings["model"] or not settings["backend_module"]:
@@ -64,8 +69,11 @@ def run_settings(records: list[dict]) -> dict:
         type(settings["max_pixels"]) is not int or settings["max_pixels"] < 1
     ):
         raise ValueError("Invalid max_pixels in prediction metadata")
+    if settings["checkpoint_components"] not in {"full", "relay_only"}:
+        raise ValueError("Invalid checkpoint_components in prediction metadata")
     for row in records:
-        if any(name not in row or row[name] != value for name, value in settings.items()):
+        if any((name not in row and name != "checkpoint_components")
+               or _setting(row, name) != value for name, value in settings.items()):
             raise ValueError("Old predictions mix inference settings; refusing to reuse them")
         if row.get("error") is not None:
             raise ValueError(f"Old prediction {row['sample_id']} contains an inference error")
@@ -143,6 +151,7 @@ def main() -> None:
         "--max-new-tokens", str(settings["max_new_tokens"]),
         "--thinking-mode", settings["thinking_mode"],
         "--response-style", settings["response_style"],
+        "--checkpoint-components", settings["checkpoint_components"],
         "--output", str(output), "--resume", "--fail-on-error",
     ]
     if settings["checkpoint"] is not None:

@@ -137,6 +137,21 @@ Run a one-image and two-image GPU smoke test before a full benchmark. Historical
 matches the corresponding gold-file question; score one checkpoint step per
 prediction file.
 
+For a joint LoRA/relay checkpoint, `--checkpoint-components full` (default)
+loads its adjacent PEFT adapter and learned relay policy. The ablation
+`--checkpoint-components relay_only` loads the same learned relay policy on
+the unadapted Qwen3-VL base, without loading LoRA weights; the adjacent
+`adapter_config.json` is read only to verify the intended base-model identity.
+The mode is stored in every prediction and checked on resume, so a joint run
+cannot be resumed as relay-only. These are different inference conditions;
+separate output directories and compare them with the same gold, prompt,
+quantization, pixel cap, and generation budget. In particular, the
+`relay3_mapwise2131_fresh_rank32_continuous_r8_1gpu_25830156` run has eight
+decoder relay tokens (`r8`), not four. Its two Euler wrappers are
+`eval_relay3_mapwise2131_6000_full_three_datasets.sbatch` and
+`eval_relay3_mapwise2131_6000_relay_only_three_datasets.sbatch`; both use the
+shared `evaluate_learnable_checkpoint_three_datasets.sh` driver.
+
 The historical `run_frieda.py`, `run_mapwise.py`, and `GRPO_ablation` scripts
 remain temporarily for GPU regression and old Euler jobs. The new scoring and
 adapter-only paths no longer import them. Do not mix their outputs with the
